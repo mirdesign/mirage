@@ -367,3 +367,6 @@ FodyWeavers.xsd
 /MirDesign.MirAge.slnx
 /MirAge/MirAge.vcxproj
 /MirAge/MirAge.vcxproj.filters
+
+# MirAge build output
+mirage.out
