@@ -38,9 +38,6 @@ struct BufferHashmapToReadFromFile
 
 	vector<SEQ_ID_t> vSeqIDs;
 	vector<SEQ_ID_t> vPos;
-	//unordered_map<HASH_STREAMPOS, const BufferHashmapToReadFromFile>::iterator IteratorToMap;
-	//HASH_STREAMPOS StreamPos;
-	//int Pinned = 0;
 };
 
 class Enum
@@ -100,8 +97,6 @@ public:
 			Head(h), Tail(t), SequenceLength(s)
 		{ }
 
-		//vector<char> Head;
-		//vector<char> Tail;
 
 		char* Head;
 		char* Tail;

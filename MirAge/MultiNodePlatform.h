@@ -33,8 +33,6 @@ private:
 
 
 
-	//string GetNodeReadyLockFileFilePath();
-	//string GetNodeReadyFilePath();
 	void EnsureWriteDataToFile(string data, string filepath, ios_base::openmode fileMode);
 	int GetLastNodeIndexWroteStatus();
 	vector<string> GetFileContent(string filepath);

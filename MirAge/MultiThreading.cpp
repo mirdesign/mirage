@@ -1,4 +1,5 @@
 #include "MultiThreading.h"
+#include <stdexcept>
 chrono::milliseconds MultiThreading::THREAD_START_FAILED_WAIT_SLEEP = chrono::milliseconds(200);
 chrono::milliseconds MultiThreading::THREAD_WAIT_SLEEP = chrono::milliseconds(1);
 chrono::microseconds MultiThreading::THREAD_WAIT_FILE_RETRY_SLEEP = chrono::microseconds(1);
@@ -37,7 +38,6 @@ void MultiThreading::TerminateFinishedThreads(bool CPUThreads)
 		int threadArrayIndex = _threadsFinished[i];
 #ifdef __linux__
 		// Not required, since we detach the Unix thread
-		//pthread_t t = activeThreads[threadArrayIndex];
 #else
 		thread* t = activeThreads[threadArrayIndex];
 		if (t != 0)

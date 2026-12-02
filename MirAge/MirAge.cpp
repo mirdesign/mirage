@@ -41,23 +41,16 @@ using namespace std;
 * Debug
 **/
 
-//#include <vld.h> // Used for memory leak detection
 
 
 #ifdef __linux__
 #include <sys/time.h>
 #include <execinfo.h> // exit signal handling
-//struct sysinfo memInfo;
 #else
 // Memoryleak detection
-//#define _CRTDBG_MAP_ALLOC
-//#include <stdlib.h>
-//#include <crtdbg.h>
 #endif
 
 #ifdef __CUDA__
-//#include <cuda_profiler_api.h> 
-//#include <cuda_runtime_api.h>
 #include <cuda.h>
 #endif
 
@@ -260,8 +253,6 @@ void ParseConfiguration_Hashmap()
 	Hashmap::Hashmap_Load_Hashmap_Percentage = configuration.GetConfigurationSettingPercentage("Hashmap_Load_Hashmap_Percentage");
 	Hashmap::Hashmap_Load_Hashmap_Skip_On_Failure = configuration.GetConfigurationSettingBool("Hashmap_Load_Hashmap_Skip_On_Failure");
 
-	// Disabled; we don't build hashmap locally anynmore, only in vector and then saved to a MHM file. So we always load our hashmap after build.
-	//Hashmap::Hashmap_Load_Hashmap_From_File_After_Build = configuration.GetConfigurationSettingBool("Hashmap_Load_Hashmap_From_File_After_Build");
 
 	string MemUsageMode = configuration.GetConfigurationSetting("Hashmap_Load_Reference_Memory_UsageMode", false);
 
@@ -434,8 +425,6 @@ void Initialise(int argc, char* argv[])
 
 void CleanUpMemory()
 {
-	//delete Hashmap::referenceHashMap; //this takes to long, so let the os free this memory
-	//delete  Hashmap::referenceHashMapPositions; //this takes to long, so let the os free this memory
 	hardware.Devices.clear();
 	hardware.Devices.shrink_to_fit();
 

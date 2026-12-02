@@ -459,7 +459,6 @@ vector<MatrixResult> MatrixCPU::CPUGetHighestScore(vector<vector<char>*>* seqQue
 
 
 
-	//std::cout << "tGetScore start: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 	// Wait for threads to finish
@@ -468,7 +467,6 @@ vector<MatrixResult> MatrixCPU::CPUGetHighestScore(vector<vector<char>*>* seqQue
 	future_Resize_percentageMatchFromThreads.wait();
 
 
-	//std::cout << "tGetScore prepare mem wait: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 
@@ -489,7 +487,6 @@ vector<MatrixResult> MatrixCPU::CPUGetHighestScore(vector<vector<char>*>* seqQue
 
 
 	size_t qID_per_loop = max((size_t)1, seqQuery->size() / 50);
-	//cout << "qID_per_loop: " << qID_per_loop << endl;
 	// Loop the queries
 	for (SEQ_ID_t qID_Offset = 0; qID_Offset < seqQuery->size(); qID_Offset += qID_per_loop)
 	{
@@ -525,7 +522,6 @@ vector<MatrixResult> MatrixCPU::CPUGetHighestScore(vector<vector<char>*>* seqQue
 	delete argsForThread_Base;
 	Asynchronise::wait_for_futures(&fGetScores);
 
-	//std::cout << "tGetScore calc: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 	// Read out results and create scores
@@ -543,7 +539,6 @@ vector<MatrixResult> MatrixCPU::CPUGetHighestScore(vector<vector<char>*>* seqQue
 		ptrRetVal++;
 	}
 
-	//std::cout << "tGetScore create: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 	mutClass.unlock();
 
@@ -558,6 +553,4 @@ MatrixCPU::MatrixCPU(Display * d, MultiThreading *m)
 
 MatrixCPU::~MatrixCPU()
 {
-	//vector<float>().swap(scoresFromThreads);
-	//vector<float>().swap(percentageMatchFromThreads);
 }

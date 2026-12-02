@@ -81,7 +81,6 @@ void Asynchronise::start_futures(vector<future<T>>* futures)
 template<typename T>
 void Asynchronise::wait_for_futures_perRange(vector<future<T>> *futures, size_t futures_Max_Start)
 {
-	//futures_max_Start = multithreading.maxCPUThreads
 
 
 	// Now wait until they are all ready
@@ -90,7 +89,6 @@ void Asynchronise::wait_for_futures_perRange(vector<future<T>> *futures, size_t 
 	size_t futures_size = futures->size();
 	bool futures_all_ready(false);
 	while (!futures_all_ready)
-		//for (auto &f : futures)
 	{
 		// Start current range
 		for (int i = futures_offset; i < futures_current_until && i < futures_size; i++)

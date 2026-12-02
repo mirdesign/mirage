@@ -75,22 +75,6 @@ unsigned long Analyser::GetMemMachineGB()
 
 
 void Analyser::ShowMemUsage() {
-	//struct sysinfo {
-	//	long uptime;             /* Seconds since boot */
-	//	unsigned long loads[3];  /* 1, 5, and 15 minute load averages */
-	//	unsigned long totalram;  /* Total usable main memory size */
-	//	unsigned long freeram;   /* Available memory size */
-	//	unsigned long sharedram; /* Amount of shared memory */
-	//	unsigned long bufferram; /* Memory used by buffers */
-	//	unsigned long totalswap; /* Total swap space size */
-	//	unsigned long freeswap;  /* Swap space still available */
-	//	unsigned short procs;    /* Number of current processes */
-	//	unsigned long totalhigh; /* Total high memory size */
-	//	unsigned long freehigh;  /* Available high memory size */
-	//	unsigned int mem_unit;   /* Memory unit size in bytes */
-	//	char _f[20 - 2 * sizeof(long) - sizeof(int)];
-	//	/* Padding to 64 bytes */
-	//};
 
 
 	struct sysinfo myinfo;
@@ -199,8 +183,6 @@ void Analyser::LogResultsToScreen(int InputID, vector<SEQ_ID_t>* Results, double
 			if (References != "")
 				References += ";";
 			References += to_string(rID);
-			//References += ";";
-			//References += to_string(Results->percentageMatch[hsrIDs]);
 			References += ";";
 			References += referenceHeader;
 			References += ";";
@@ -345,7 +327,6 @@ void Analyser::LogResultsToFileManager(int InputID, vector<SEQ_ID_t> Results, do
 			if (hsrIDs != 0)
 				sBuffer += LogManager::Output_DuplicateSeperator;
 
-			//sBuffer += to_string(rID);
 			sBuffer += to_string(numOccurence);
 		}
 		sBuffer += LogManager::Output_ColumnSeperator;
@@ -388,13 +369,10 @@ void Analyser::LogMatrixResults(vector<MatrixResult>* matrixResults, SEQ_ID_t in
 		if (mr->Scores.size() == 0 || mr->HighestScore == 0)
 			continue;
 
-		//Asynchronise::wait_for_futures_on_full_vector(&futures, min(multiThreading->maxCPUThreads, Asynchronise::__FUTURES_MAX_SIZE_LOG_TO_FILE));
-		//futures.push_back(std::async(LogMatrixResult, mr, inputIDOffset, queryIDs, multiThreading, sequences, Output_Mode, logResultsToScreen, logManagerHighSensitivity, logManagerHihhPrecision, logManagerBalanced, logManagerRaw, Output_HighestScoredResultsOnly));
 		LogMatrixResult(mr, inputIDOffset, queryIDs, multiThreading, sequences, Output_Mode, logResultsToScreen, logManagerHighSensitivity, logManagerHihhPrecision, logManagerBalanced, logManagerRaw, Output_HighestScoredResultsOnly);
 
 	}
 
-	//Asynchronise::wait_for_futures(&futures);
 }
 
 
@@ -451,7 +429,6 @@ void Analyser::LogMatrixResult(MatrixResult* mr, SEQ_ID_t inputIDOffset, vector<
 		for (pair<float, vector<SEQ_ID_t>> scoreItem : sortedScores)
 		{
 
-			//Asynchronise::wait_for_futures_on_full_vector(&futures, max(1, min(multiThreading->maxCPUThreads - 3, Asynchronise::__FUTURES_MAX_SIZE_LOG_TO_FILE - 3)));
 
 			vector<LogManager*> logManagers;
 
@@ -471,31 +448,19 @@ void Analyser::LogMatrixResult(MatrixResult* mr, SEQ_ID_t inputIDOffset, vector<
 			logManagers.push_back(logManagerRaw);
 
 			LogResultsToFileManager((*queryIDs)[mr->QueryID], (scoreItem.second), mr->HighestScore, scoreItem.first, sequences, logManagers);
-			//futures.push_back(std::async(LogResultsToFileManager, (*queryIDs)[mr->QueryID], (scoreItem.second), mr->HighestScore, scoreItem.first, sequences, logManagers));
 
 
 			//// Create percentage overview 
-			//if (mr->ReferenceIDs.size() != 0)
-			//{
-			//	ReferenceMatrixHighestFound_FirstHit.push_back(referenceHeaders[mr->ReferenceIDs[0]]);
-			//	ReferenceMatrixHighestFound_MultipleHits.push_back(Overview_ReferencesToSortedName(mr->ReferenceIDs));
-			//}
 
 			if (Output_HighestScoredResultsOnly)
 				break;
 
 		}
-		//Asynchronise::wait_for_futures(&futures);
 
 	}
 }
 
 
-//std::vector<std::future<void>> pending_futures;
-//void FutureDelete(Analyser::Analysis_Arguments* del)
-//{
-//	delete del;
-//}
 mutex mTrashCan;
 mutex mTrashCan_Analysis_Arguments;
 vector<vector<pair<pair<SEQ_ID_t, Enum::Position>*, pair<SEQ_ID_t, Enum::Position>*>>> trashcan;
@@ -560,7 +525,6 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 	debug_timing_10 = 0;
 	debug_timing_11 = 0;
 
-	//std::cout << "runningThreadsGPUPreAnalysis waiting took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 	if (Analyser::SpeedMode != Enum::Analysis_Modes::UltraFast)
 		PreloadReferences_InQueryList(
@@ -575,7 +539,6 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 
 
 
-	//std::cout << "PreloadReferences_InQueryList took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 	// Start analysis
@@ -584,10 +547,8 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 	// Get highest scores
 	vector<MatrixResult> matrixResults = mc.CPUGetHighestScore(&(a->querySequences), a->sequences, true, deviceID, a->ConsiderThreshold, &(a->matchedReferencesPerQuery), &(a->matchedReferencesPerQuery_CombiPositions), &(a->matchedReferencesPerQuery_CombiPositions_LastPositionInRange), &a->matchedReferencesPerQuery_HeadTailSequences, -1);
 
-	//std::cout << "TGETHIGHEST calc results took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
-	//matrixResults.erase(matrixResults.begin() + (matrixResults.size() / 2), matrixResults.end());
 
 	if (bUseReverseComplementInQuery)
 	{
@@ -606,23 +567,19 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 				ptrMR->QueryID = i;
 			}
 			ptrMR_RC->HighestScore = 0;
-			//ptrMR_RC->Scores.clear();
 		}
 	}
 
 
 
-	//std::cout << "TGETHIGHEST reverse compl results took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
-	//float spentTime = (float)duration<double, ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
 
 
 	// Unlock this CPU, so post processing takes places while the CPU can get some new data to work on
 	a->multiThreading->mutGPUResults.lock();
 	a->hardware->DeviceQueueSize[a->DeviceID]--;
 
-	//a->hardware->TryAutoIncreaseBlocksize(deviceID, spentTime, a->PrepareSpentTime, a->queryIDs.size(), a->multiThreading->maxCPUThreads);
 
 	(*a->TotalQuerySequencesAnalysed) += a->numOfQueriesPigyBacked;
 	a->multiThreading->mutGPUResults.unlock();
@@ -636,7 +593,6 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 	a->multiThreading->mutexAnalysis[deviceID] = false;
 	a->multiThreading->mutMainMultithreads.unlock();
 
-	//std::cout << "TGETHIGHEST unlock took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 
@@ -654,7 +610,6 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 	a->logManagerRaw->Flush();
 
 	a->multiThreading->runningLogResults--;
-	//std::cout << "TGETHIGHEST log took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 	if (matrixResults.size() > 0)
@@ -737,7 +692,7 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	SEQ_AMOUNT_t referencesToAnalyse_SizePerAnalysis;
 
 	if (Hashmap::Use_Experimental_LazyLoading)
-		referencesToAnalyse = Hashmap::loaded_TotalNumberOfReferences; //referencesToAnalyse = a->sequences->referenceSequences_Lazy.size();
+		referencesToAnalyse = Hashmap::loaded_TotalNumberOfReferences;
 	else
 		referencesToAnalyse = a->sequences->referenceSequences.size();
 	referencesToAnalyse_SizePerAnalysis = referencesToAnalyse;
@@ -766,12 +721,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 			if (queriesToAnalyse_SizePerAnalysis > 0)
 			{
 				int threadSize = 512;
-				//#ifdef show_timings
-				//
-				//				mDebugTime = (float(clock() - begin_time_total) / (CLOCKS_PER_SEC / 1000));
-				//				printf("before cuda (%f sec)\n", mDebugTime / 1000);
-				//				begin_time_total = clock();
-				//#endif
 				if (ddebug)
 				{
 					cout << "start cuda" << endl;
@@ -840,7 +789,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 		}
 		catch (exception &ex)
 		{
-			//queriesToAnalyse_Available = false;
 
 #ifdef show_cuda_crash
 			cout << "#########" << endl;
@@ -864,7 +812,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 			{
 				// We even failed with 1 query. Perhaps we are also sending to much reference data to the GPU?
 				// Divide the number of references and retry again.
-				//cout << "enter reference size decrease" << endl;
 
 				if (referencesToAnalyse_SizePerAnalysis == 1)
 				{
@@ -879,11 +826,9 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 
 
 				querySizeLocked_ResizeReference = true;
-				//cout << "old val referencesToAnalyse_SizePerAnalysis: " << referencesToAnalyse_SizePerAnalysis << endl;
 
 
 				referencesToAnalyse_SizePerAnalysis = ((referencesToAnalyse_SizePerAnalysis / 100) * GPUFailure_DecreasePercentage_Reference) + 1; // +1 so we always decrease at least with 1 (if 10% results in 0 due to rounding features of int)
-				//cout << "new val referencesToAnalyse_SizePerAnalysis: " << referencesToAnalyse_SizePerAnalysis << endl;
 #ifdef show_cuda_crash
 				cout << endl << "New values:..." << endl;
 				cout << "referencesToAnalyse_SizePerAnalysis: " << referencesToAnalyse_SizePerAnalysis << endl;
@@ -895,8 +840,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 			}
 			else
 			{
-				//cout << "enter query size decrease" << endl;
-				//cout << "old val queriesToAnalyse_SizePerAnalysis: " << queriesToAnalyse_SizePerAnalysis << endl;
 
 				// Decrease or load our last known not-error value?
 				if (a->hardware->AutoIncrease_BlockSize_LastNoError[DeviceID] == -1) // (-1 = init value)
@@ -909,7 +852,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 					// But if we fail again, we want to try lowering again
 					a->hardware->AutoIncrease_BlockSize_LastNoError[DeviceID] = -1; // So next time we have a GPU failure, we try lowering the blockSize by x% again
 				}
-				//cout << "new val queriesToAnalyse_SizePerAnalysis: " << queriesToAnalyse_SizePerAnalysis << endl;
 
 
 				if (queriesToAnalyse_SizePerAnalysis < 1)
@@ -943,25 +885,8 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	float spentTime = (float)duration<double, ratio<1, 1>>(high_resolution_clock::now() - begin_time_total).count();
 
 	// Unlock this GPU, so post processing takes places while the GPU can get some new data to work on
-	//a->multiThreading->mutGPUResults.lock();
-	//a->hardware->TryAutoIncreaseBlocksize(DeviceID, spentTime, a->PrepareSpentTime, a->queryIDs.size(), a->multiThreading->maxCPUThreads);
-	//a->hardware->DeviceQueueSize[DeviceID]--;
-	//(*a->TotalQuerySequencesAnalysed) += numOfQueriesBridged;
-	//a->multiThreading->mutGPUResults.unlock();
 
-	//vector<SEQ_ID_t> ptQueryIDsForLog = a->queryIDs;
 	//// Append direct hits
-	//if (a->QueryIDs_DirectHits.size() > 0)
-	//{
-	//	for (size_t directHit = 0; directHit < a->QueryIDs_DirectHits.size(); directHit++)
-	//	{
-	//		map<float, vector<size_t>, greater<float>> scores;
-	//		scores.insert({ 1, a->queryWithDirectHitsReferenceCombination[directHit] });
-	//		MatrixResult mr(matrixResults.size(), 1, scores);
-	//		matrixResults.push_back(mr);
-	//		ptQueryIDsForLog.push_back(a->QueryIDs_DirectHits[directHit]);
-	//	}
-	//}
 
 	// Write results to log file
 	if (matrixResults.size() > 0)
@@ -985,7 +910,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 
 	// Unlock this device
 	a->multiThreading->mutexAnalysis[a->DeviceID] = false;
-	//a->multiThreading->mutexAnalysis[a->DeviceID].unlock();
 	a->multiThreading->mutexCUDARunning[a->hardware->DeviceID[DeviceID]].unlock();
 
 
@@ -1010,12 +934,6 @@ bool compareCombiPosition(Enum::Position i, Enum::Position j)
 }
 
 
-//void FutureDeleteargsForGPU(vector<vector<Enum::Position>>* p)
-//{
-//	//delete pa;
-//	delete p;
-//}
-//template<typename T>
 
 
 // Sort data based on Reference ID and Position
@@ -1041,7 +959,6 @@ void mtSort_FoundRefID_Pos_Pairs(pair<SEQ_ID_t, Enum::Position>  *data, size_t l
 		std::future<void> b = std::async(std::launch::async, mtSort_FoundRefID_Pos_Pairs, data, len / 2, nbThreads / 2);
 
 		mtSort_FoundRefID_Pos_Pairs(&data[len / 2], len - len / 2, nbThreads / 2);
-		//a.wait();
 		b.wait();
 
 		std::inplace_merge(data, &data[len / 2], &data[len], [&](pair<SEQ_ID_t, Enum::Position> i, pair<SEQ_ID_t, Enum::Position> j) {
@@ -1076,10 +993,8 @@ void mtSort_Pos(Enum::Position *data, size_t len, int nbThreads)
 		// Multi-threaded sort
 
 		std::future<void> b = std::async(std::launch::async, mtSort_Pos, data, len / 2, nbThreads / 2);
-		//std::future<void> a = std::async(std::launch::async, mtSort_FoundRefID_Pos_Pairs, &data[len / 2], len - len / 2, nbThreads / 2);
 
 		mtSort_Pos(&data[len / 2], len - len / 2, nbThreads / 2);
-		//a.wait();
 		b.wait();
 
 		std::inplace_merge(data, &data[len / 2], &data[len], [&](Enum::Position i, Enum::Position j) {
@@ -1110,7 +1025,6 @@ void mtSort_seqID_VPos(pair<SEQ_ID_t, vector<Enum::Position>> *data, size_t len,
 		std::future<void> b = std::async(std::launch::async, mtSort_seqID_VPos, data, len / 2, nbThreads / 2);
 
 		mtSort_seqID_VPos(&data[len / 2], len - len / 2, nbThreads / 2);
-		//a.wait();
 		b.wait();
 
 		std::inplace_merge(data, &data[len / 2], &data[len], [&](pair<SEQ_ID_t, vector<Enum::Position>> i, pair<SEQ_ID_t, vector<Enum::Position>> j) {
@@ -1155,24 +1069,6 @@ void mtSort_ToLoad(Analyser::References_ToLoad *data, size_t len, int nbThreads)
 		});
 	}
 }
-//void mtSort_ByVector(SEQ_ID_t *data, SEQ_ID_t* sortBy, size_t len, int nbThreads)
-//{
-//	if (nbThreads < 2 || len <= nbThreads) {
-//		sort(data, (&(data[len])), [&](size_t i, size_t j) { return sortBy[i] < sortBy[j]; });
-//
-//
-//	}
-//	else {
-//		std::future<void> b = std::async(std::launch::async, mtSort_ByVector, data, sortBy, len / 2, nbThreads - 2);
-//		std::future<void> a = std::async(std::launch::async, mtSort_ByVector, &data[len / 2], sortBy, len - len / 2, nbThreads - 2);
-//
-//		a.wait();
-//		b.wait();
-//
-//		std::inplace_merge(data, &data[len / 2], &data[len], [&](size_t i, size_t j) { return sortBy[i] < sortBy[j]; });
-//	}
-//}
-// 
 
 // Sort data based on values in data array
 // When threads are less than 2 or data length is less than number of threads, do normal sort
@@ -1197,18 +1093,6 @@ void mtSort_ByVector(SEQ_ID_t *data, size_t len, int nbThreads)
 	}
 }
 
-//void PreReserveFoundArrays (vector<SEQ_ID_t>* FoundRefIDs, vector<Enum::Position>* FoundPositions, size_t size);
-//{
-//
-//
-//	std::transform(FoundRefID_Pos_Pairs->begin(), FoundRefID_Pos_Pairs->end(), std::back_inserter(FoundRefIDs), [](const std::pair<SEQ_ID_t, Enum::Position>& p) {return p.first; });
-//	std::transform(FoundRefID_Pos_Pairs->begin(), FoundRefID_Pos_Pairs->end(), std::back_inserter(FoundPositions), [](const std::pair<SEQ_ID_t, Enum::Position>& p) {return p.second; });
-//
-//
-//
-//	FoundRefIDs->reserve(size);
-//	FoundPositions->reserve(size;
-//}
 
 // Resize combiHitsPositions
 void vector_Resize_combiHitsPositions(vector<vector <Enum::Position>>* toResize, size_t size)
@@ -1230,7 +1114,6 @@ void FoundRefID_Pos_Pairs_AddHighestOnly(const SEQ_ID_t* referenceID, const SEQ_
 	for (size_t k = 0; k < vSeqIDs_Size; k++)
 	{
 		bool bAppendToPairs = countSuccesivePerSeqID_Highest_Only->find(*referenceID) != countSuccesivePerSeqID_Highest_Only->end();
-		//bool bAppendToPairs = binary_search(countSuccesivePerSeqID_Highest_Only.begin(), countSuccesivePerSeqID_Highest_Only.end(), *referenceID);
 
 		if (bAppendToPairs)
 		{
@@ -1284,7 +1167,6 @@ void LoadHashlistFromDisk(size_t iFileID, vector<pair<HASH_STREAMPOS, BufferHash
 
 	size_t buffer_total_size = 0;
 	for (auto& el : *elems)
-		//if (!el.second.Ignore)
 	{
 		buffer_total_size += el.second->BufferSize;
 	}
@@ -1292,7 +1174,6 @@ void LoadHashlistFromDisk(size_t iFileID, vector<pair<HASH_STREAMPOS, BufferHash
 	*buffer_total_start = *buffer_total;
 
 
-	//multiThreading->mutHashmapFile[iFileID].lock();
 
 	for (auto& el : *elems)
 	{
@@ -1303,7 +1184,6 @@ void LoadHashlistFromDisk(size_t iFileID, vector<pair<HASH_STREAMPOS, BufferHash
 
 	*buffer_total = *buffer_total_start;
 
-	//multiThreading->mutHashmapFile[iFileID].unlock();
 
 	ptrvIFStream->close();
 	delete ptrvIFStream;
@@ -1334,7 +1214,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 	const bool useFutures(true);
 	const bool measureDebugTimings(true);
-	//vector<ifstream> infile(Hashmap::HashmapFileLocations.size());
 
 	// Check if we are on a GPU device
 	if (argsForGPU->hardware->Type[argsForGPU->DeviceID] == Hardware::HardwareTypes::GPU)
@@ -1349,38 +1228,23 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	auto begin = high_resolution_clock::now();
 
 
-	//vector<std::future<void>> futures;
 	size_t AppendToCombiPosition_OrderNumber = 0;
 	size_t AppendToCombiPosition_CurrentCnt = 0;
 
 	size_t numOfCombi_Highest = 0;
 	vector<pair<pair<SEQ_ID_t, Enum::Position>*, pair<SEQ_ID_t, Enum::Position>*>> combiPosition;
-	//vector<vector<Enum::Position>> combiPosition;
 
-	//vector<Enum::Position> nVPos_Template;
-	//nVPos_Template.reserve(combiPositionsReserveSize);
 
-	//vector<size_t> vecrelativeReferenceIDs;
-	//vecrelativeReferenceIDs.resize(numOfReferences, 0);
-	//size_t* ptr_vecrelativeReferenceIDs = vecrelativeReferenceIDs.data();
-	//combiPosition.reserve(numOfReferences);
 
-/*
-	vector<SEQ_ID_t> vSeqIDs;
-	vector<SEQ_ID_t> vPos;*/
 
 
 	size_t startTimeThreads = clock();
 	size_t QueryIDs_Size = argsForGPU->QueryIDs.size();
 
 	// Todo: Whatever reason, always a mem error. Due to firstd malloc in this thread? Join wrong? Something else?
-	//mTest.lock();
-	//cout << "combiPosition_Size_Highest: " << combiPosition_Size_Highest << "  - " << Analyser::GetMemFreePercentage() << endl;
-	//mTest.unlock();
 
 	std::unique_ptr<std::vector<std::pair<SEQ_ID_t, Enum::Position>>> FoundRefID_Pos_Pairs = std::make_unique<std::vector<std::pair<SEQ_ID_t, Enum::Position>>>();
 
-	//vector<pair<SEQ_ID_t, Enum::Position>>* FoundRefID_Pos_Pairs = new vector<pair<SEQ_ID_t, Enum::Position>>();
 	FoundRefID_Pos_Pairs->reserve(combiPosition_Size_Highest);
 
 
@@ -1389,17 +1253,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	size_t hashSize = argsForGPU->ConsiderThreshold - ptrSteppingQuery + 1;
 
 
-	/*
-		float debug_timing_1 = 0;
-		float debug_timing_2a = 0;
-		float debug_timing_2 = 0;
-		float debug_timing_3 = 0;
-		float debug_timing_4 = 0;
-		float debug_timing_5 = 0;
-		float debug_timing_6 = 0;
-		float debug_timing_7 = 0;
-		float debug_timing_8 = 0;
-		float debug_timing_9 = 0;*/
 
 
 		/**************
@@ -1409,8 +1262,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		***************/
 	hashmap_streams* ptrreferenceHashMap_Lazy;
 
-	//vector<hashmap_MatchedHashStreamPos> MatchedHashStreamPos;
-	//MatchedHashStreamPos.resize(Hashmap::HashmapFileLocations.size());
 
 
 	size_t presize_mhsp = 0;
@@ -1425,26 +1276,13 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	}
 
 	////MatchedHashStreamPos[0].set_empty_key(0);
-	//MatchedHashStreamPos[0].reserve(presize_mhsp);
 
-	//for (size_t i = 1; i < Hashmap::HashmapFileLocations.size(); i++)
-	//{
-	//	//MatchedHashStreamPos[i].set_empty_key(0);
-	//	MatchedHashStreamPos[i] = MatchedHashStreamPos[0];
-	//}
 
 
 	for (size_t i = 1; i < Hashmap::HashmapFileLocations.size(); i++)
 	{
 		(*argsForGPU->MatchedHashStreamPos)[i]->reserve(presize_mhsp);
 	}
-	//#else
-	//
-	//	for (size_t i = 1; i < Hashmap::HashmapFileLocations.size(); i++)
-	//	{
-	//		(*argsForGPU->MatchedHashStreamPos)[i].rehash(presize_mhsp);
-	//	}
-	//#endif
 
 	vector<vector<vector<pair<SEQ_POS_t, BufferHashmapToReadFromFile*>>>> loadedStreamIterators;
 	loadedStreamIterators.reserve(QueryIDs_Size);
@@ -1468,9 +1306,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		ptrLSI_Q->reserve(Hashmap::HashmapFileLocations.size());
 
 		const size_t numPositions = (iStop / ptrSteppingQuery) + 1;
-		/*	bool* HashDataOnPos = new bool[numPositions];
-			memset(HashDataOnPos, false, numPositions);
-			bool* HashDataOnPos_Start = HashDataOnPos;*/
 
 		vector<HASH_t> queryHashes;
 		queryHashes.reserve(numPositions);
@@ -1484,7 +1319,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		{
 
 			HASH_t* ptrQuerySeq_Hash = &queryHashes[0];
-			//HASH_t* ptrQuerySeq_Hash = &(*(*argsForGPU->sequences->inputSequences_Hashes)[qID])[0];
 			ptrreferenceHashMap_Lazy = (*Hashmap::referenceHashMap_Lazy)[iFileID];
 
 			hashmap_streams::const_iterator ptrLG_End = ptrreferenceHashMap_Lazy->end();
@@ -1498,18 +1332,14 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 			size_t currentPosIndex = 0;
 			for (SEQ_POS_t currentCharPosition_InQuery = 0; currentCharPosition_InQuery < iStop; currentCharPosition_InQuery += ptrSteppingQuery)
 			{
-				//const HASH_t hash = Hashmap::CreateHash24(reinterpret_cast<unsigned char*>(&(*ptrQuerySeq)[currentCharPosition_InQuery]), hashSize);
-				//hashmap_streams::const_iterator found = ptrreferenceHashMap_Lazy->find(hash);
 
 				hashmap_streams::const_iterator found = ptrreferenceHashMap_Lazy->find(*ptrQuerySeq_Hash);
-				//hashmap_streams::const_iterator found = ptrreferenceHashMap_Lazy->find(*ptrQuerySeq_Hash);
 
 				if (found != ptrLG_End)
 				{
 					BufferHashmapToReadFromFile* ptrBHTRFF = &(*ptrTestHashStreamPos)[found->second.StreamPos];
 					ptrBHTRFF->BufferSize = found->second.BufferSize; // add the steampos to our list
 
-					//BufferHashmapToReadFromFile* ptrBHTRFF = const_cast<BufferHashmapToReadFromFile*>((found->second.DecompressedBuffer));
 					if (ptrBHTRFF != NULL)
 						ptrLSI_QF->emplace_back(currentCharPosition_InQuery, ptrBHTRFF);
 				}
@@ -1523,14 +1353,13 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	if (measureDebugTimings)
 	{
 		debug_timing_1 = debug_timing_1 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count();
-		//std::cout << "tprepare Preparing Read from disk took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 		begin = high_resolution_clock::now();
 	}
 
 
 	vector<byte*> buffer_total;
 	vector<byte*> buffer_total_start;
-	vector < vector<pair< HASH_STREAMPOS, BufferHashmapToReadFromFile*>>> vMatchedHashStreamPos;// (elems->begin(), elems->end());
+	vector < vector<pair< HASH_STREAMPOS, BufferHashmapToReadFromFile*>>> vMatchedHashStreamPos;
 
 	// Load required hashmap data from disk into memory
 	if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode < Enum::Hashmap_MemoryUsageMode::High)
@@ -1545,11 +1374,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		for (size_t iFileID = 0; iFileID < Hashmap::HashmapFileLocations.size(); iFileID++)
 		{
 
-			//if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode == Enum::Hashmap_MemoryUsageMode::High)
-			//{
-			//	future_LoadHashlistFromDisk.emplace_back(std::async(launch::async, LoadHashlistFromDisk_HighMem, iFileID, &(*argsForGPU->MatchedHashStreamPos)[iFileID], argsForGPU->multiThreading, &buffer_total[iFileID], &buffer_total_start[iFileID]));
-			//}
-			//else
 
 			// Create loading list
 			vector<pair< HASH_STREAMPOS, BufferHashmapToReadFromFile*>>* ptrVMHSP = &vMatchedHashStreamPos[iFileID];
@@ -1569,13 +1393,7 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		}
 
 		///////////////////////////////
-		//buffer_total.emplace_back();
-		//buffer_total_start.emplace_back();
 
-		//if (useFutures)
-		//	future_LoadHashlistFromDisk.emplace_back(std::async(launch::async, LoadHashlistFromDisk, iFileID, &MatchedHashStreamPos[iFileID], argsForGPU->multiThreading, &buffer_total.back(), &buffer_total_start.back()));
-		//else
-		//	LoadHashlistFromDisk(iFileID, &MatchedHashStreamPos[iFileID], argsForGPU->multiThreading, &buffer_total.back(), &buffer_total_start.back());
 
 
 		if (useFutures)
@@ -1587,7 +1405,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	if (measureDebugTimings)
 	{
 		debug_timing_2a = debug_timing_2a + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count();
-		//std::cout << "tprepare Mem copy  took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 		begin = high_resolution_clock::now();
 	}
 
@@ -1603,7 +1420,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		{
 			// Load references with high memory mode
 
-			//vector<pair<HASH_STREAMPOS, BufferHashmapToReadFromFile*>>* ptrTestHashStreamPos = &vMatchedHashStreamPos[iFileID];
 			hashmap_MatchedHashStreamPos* ptrTestHashStreamPos = (*argsForGPU->MatchedHashStreamPos)[iFileID];
 
 			size_t count = 0;
@@ -1623,16 +1439,12 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				size_t numIDs = 0; // Get number of reference ID's
 
 
-				//unordered_map<HASH_STREAMPOS, BufferHashmapToReadFromFile>::iterator found = ptrTestHashStreamPos->find(el.first);
 				const HASH_STREAMPOS gotoHashStreamPos = el.first;
 				const size_t HashStreamPos_BufferSize = el.second.BufferSize;
 
 
 				char* buffer_all = (ptrhashStreampStartData + (el.first - hashStreampOffset));
-				//byte* buffer_all = (byte*)el.first; // (ptrhashStreampStartData + (el.first - hashStreampOffset));
 				count++;
-				//buffer_total[iFileID]++;
-				//buffer_total[iFileID] += el.second.BufferSize;
 
 				memcpy(&bytes_currentRef_PosOffset, buffer_all, 1);
 				memcpy(&bytes_currentRefID, buffer_all + 1, 1);
@@ -1661,7 +1473,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 				// Reserve new or extended memory space
 				el.second.vSeqIDs.resize(numIDs_ListOffset, 0); // Since we can write ID's to the hashmap with less bits than sizeof(size_t), set all bits to 0 so we only set the bits to 1 which will be really read from file below (otherwise you might end up with bits to 1 at random places outside the bytes_currentRefID window)
-				//el.second.vPos.reserve(numIDs_ListOffset);
 
 				SEQ_ID_t raise = raise_StartValue; // Now we have the reference ID's, but if we have multiple hashmaps, we stack all reference in 1 list, so we need to add the offset per hashmap to the newly loaded reference ID's
 				raise += refIDMin; // raise due to the memory compression method used in saving the hashmap database
@@ -1675,7 +1486,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				for (size_t iRefID = 0; iRefID < numIDs; iRefID++)
 				{
 					memcpy(sit, buffer_all, bytes_currentRefID);
-					//memcpy(sit, buffer_data_3 + (iRefID *bytes_currentRefID), bytes_currentRefID);
 					buffer_all += bytes_currentRefID;
 					sit++;
 				}
@@ -1722,9 +1532,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 					*ptroffsetPositions = *ptroffsetPositions + refPOSMin;
 					totalNumbers += *ptrNumRep;
-					/*
-									el.second.vPos.reserve(el.second.vPos.size() + *ptrNumRep);
-									el.second.vPos.insert(el.second.vPos.end(), *ptrNumRep, *ptroffsetPositions);*/
 
 					ptrNumRep++;
 					ptroffsetPositions++;
@@ -1755,7 +1562,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 			// Load references with normal memory mode
 
 			vector<pair<HASH_STREAMPOS, BufferHashmapToReadFromFile*>>* ptrTestHashStreamPos = &vMatchedHashStreamPos[iFileID];
-			//hashmap_MatchedHashStreamPos* ptrTestHashStreamPos = &MatchedHashStreamPos[iFileID];
 
 			for (auto& el : *ptrTestHashStreamPos)
 			{
@@ -1773,7 +1579,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				size_t numIDs = 0; // Get number of reference ID's
 
 
-				//unordered_map<HASH_STREAMPOS, BufferHashmapToReadFromFile>::iterator found = ptrTestHashStreamPos->find(el.first);
 				const HASH_STREAMPOS gotoHashStreamPos = el.first;
 				const size_t HashStreamPos_BufferSize = el.second->BufferSize;
 
@@ -1812,7 +1617,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 				// Reserve new or extended memory space
 				el.second->vSeqIDs.resize(numIDs_ListOffset, 0); // Since we can write ID's to the hashmap with less bits than sizeof(size_t), set all bits to 0 so we only set the bits to 1 which will be really read from file below (otherwise you might end up with bits to 1 at random places outside the bytes_currentRefID window)
-				//el.second->vPos.reserve(numIDs_ListOffset);
 
 				SEQ_ID_t raise = raise_StartValue; // Now we have the reference ID's, but if we have multiple hashmaps, we stack all reference in 1 list, so we need to add the offset per hashmap to the newly loaded reference ID's
 				raise += refIDMin; // raise due to the memory compression method used in saving the hashmap database
@@ -1826,7 +1630,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				for (size_t iRefID = 0; iRefID < numIDs; iRefID++)
 				{
 					memcpy(sit, buffer_all, bytes_currentRefID);
-					//memcpy(sit, buffer_data_3 + (iRefID *bytes_currentRefID), bytes_currentRefID);
 					buffer_all += bytes_currentRefID;
 					sit++;
 				}
@@ -1876,9 +1679,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 					*ptroffsetPositions = *ptroffsetPositions + refPOSMin;
 					totalNumbers += *ptrNumRep;
-					/*
-					el.second->vPos.reserve(el.second->vPos.size() + *ptrNumRep);
-					el.second->vPos.insert(el.second->vPos.end(), *ptrNumRep, *ptroffsetPositions);*/
 
 					ptrNumRep++;
 					ptroffsetPositions++;
@@ -1902,14 +1702,12 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 			}
 		}
 
-		//argsForGPU->multiThreading->mutHashmapFile[iFileID].unlock();
 
 	}
 
 	if (measureDebugTimings)
 	{
 		debug_timing_2 = debug_timing_2 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count();
-		//std::cout << "tprepare Mem copy  took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 		begin = high_resolution_clock::now();
 	}
 
@@ -1931,7 +1729,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	if (measureDebugTimings)
 	{
 		debug_timing_10 = debug_timing_10 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count();
-		//std::cout << "tprepare Mem copy  took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 		begin = high_resolution_clock::now();
 	}
 
@@ -1969,7 +1766,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		FoundRefID_Pos_Pairs->reserve(combiPosition_Size_Highest); // reserve after clear, since clear does not guaranteed keep the capacity
 
 
-		//map<SEQ_ID_t, vector<Enum::Position>> FoundRefID_Pos_Pairs_Test;
 		// Make sure we don't overshoot with the threshold
 		SEQ_POS_t iStop = ptrQuerySeq->size();
 		if (argsForGPU->ConsiderThreshold < iStop)
@@ -1982,7 +1778,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_11 = debug_timing_11 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count();
-			//std::cout << "tprepare Mem copy  took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 			begin = high_resolution_clock::now();
 		}
 
@@ -1995,12 +1790,7 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		for (size_t iFileID = 0; iFileID < Hashmap::HashmapFileLocations.size(); iFileID++)
 		{
 
-			//vector<pair<SEQ_POS_t, const BufferHashmapToReadFromFile*>> loadedStreamIterators;
-			//loadedStreamIterators.reserve((iStop / ptrSteppingQuery) + 1);
 
-			/*vector<vector<SEQ_ID_t>> FoundRefIDsCurrentFile_PerPos;
-			FoundRefIDsCurrentFile_PerPos.reserve((iStop / ptrSteppingQuery) + 1);
-*/
 			size_t highestSuccesive = 0;
 			SEQ_ID_t highestRefID = 0;
 			SEQ_ID_t lowestRefID = argsForGPU->sequences->referenceSequences.size();
@@ -2040,11 +1830,7 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 			// Prepare occure buffer
 			InitialiseOccureBuffer(lowest_highest_RefID_Diff, occureBufferSize, occure_start, occure, occureMax_Start, occureMax, occure_LastPos);
-			//InitialiseOccureBuffer(highestRefID, occureBufferSize, occure_start, occure, occureMax_Start, occureMax, occure_LastPos);
 
-			//int* occure_total = new int[highestRefID[iFileID]+1];
-			//memset(occure_total, 0, highestRefID[iFileID]+1);
-			//int occure_total_max = 0;
 
 			/**************
 			*
@@ -2168,7 +1954,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 			***************/
 			lsi = &ptrLSI_QF->front();
 			lsi_last = &ptrLSI_QF->back();
-			//occureMax = occureMax_Start;
 			ptrRefIDAboveHighestSuccesive = ptrRefIDAboveHighestSuccesive_start;
 			while (lsi <= lsi_last)
 			{
@@ -2178,15 +1963,11 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				size_t vSeqIDs_Size = lsi->second->vSeqIDs.size();
 				for (size_t k = 0; k < vSeqIDs_Size; k++)
 				{
-					//const SEQ_ID_t refID = *referenceID;
-					//const SEQ_ID_t refID_occure = refID - lowestRefID;
 
-					//if ((*(occureMax + refID_occure) >= highestSuccesive_const))
 					if (*ptrRefIDAboveHighestSuccesive)
 					{
 						FoundRefID_Pos_Pairs->emplace_back(*referenceID, Enum::Position{ *hashmapHitPos, lsi->first });
 
-						//cout << "RID: " << *referenceID << "  *hashmapHitPos: " << *hashmapHitPos << " lsi->first:" << lsi->first << " *(occureMax + refID_occure): " << *(occureMax + (*referenceID- lowestRefID)) << endl;
 					}
 					referenceID++;
 					hashmapHitPos++;
@@ -2199,7 +1980,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_3 = debug_timing_3 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
-			//std::cout << "tprepare Match loop took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 
@@ -2208,7 +1988,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 
 
 		//// Also check if we haven't found the previous direct neighbour hash, so we're not going to count a region of hashes multiple times
-		//combiPosition_Size_Highest = max(combiPosition_Size_Highest, FoundRefID_Pos_Pairs->size());
 
 
 		int numThreads = min(argsForGPU->multiThreading->maxCPUThreads, 4);
@@ -2228,7 +2007,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_4 = debug_timing_4 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
-			//std::cout << "tprepare sort took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 		size_t sizeFoundRefIDs = FoundRefID_Pos_Pairs->size();
@@ -2264,7 +2042,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_5 = debug_timing_5 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
-			//std::cout << "tprepare get unique took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 
@@ -2320,7 +2097,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_6 = debug_timing_6 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
-			//std::cout << "tprepare build combi took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 
@@ -2367,7 +2143,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 					)
 					)
 				{
-					//cout << "posPrev->Reference: " << posPrev->Reference << " posCur->Reference : " << posCur->Reference << "  posPrev->Query : " << posPrev->Query << "  posCur->Query : " << posCur->Query << "  currentSuccesiveHashFound: " << currentSuccesiveHashFound << endl;
 
 					currentHighestSuccesiveHashFound = max(currentSuccesiveHashFound, currentHighestSuccesiveHashFound);
 					currentSuccesiveHashFound = 0;
@@ -2406,7 +2181,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		{
 			debug_timing_7 = debug_timing_7 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
 
-			//std::cout << "tprepare precalc max hash succesive took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 
@@ -2431,7 +2205,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 					skipCurrent = true;
 
 			//// If reference has no 2 or more succesive hashes, it will never reach the threshold (since hash is half of threshold)
-			//if (bSpeedmodeIsUltraFast)
 			if (!skipCurrent && *ptrSHC < 2)
 				skipCurrent = true;
 
@@ -2481,7 +2254,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 				ptrCombiTarget_LastPositionInRange->back().Reference += hashmapHighestSteppingSize;
 			}
 
-			// goto Next
 			ptrCombiTarget++;
 			ptrCombiTarget_LastPositionInRange++;
 			ptrCombi++;
@@ -2492,7 +2264,6 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 		if (measureDebugTimings)
 		{
 			debug_timing_8 = debug_timing_8 + duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_time).count();
-			//std::cout << "tprepare remain head tail took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 			begin_time = high_resolution_clock::now();
 		}
 
@@ -2518,14 +2289,11 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 	// Do not wait, since we have a static amount of worker jobs processing these threads
 
 	//// Wait until all are ready, so we do not waste CPU time by deallocating memory, do at the last moment possible
-	//while (argsForGPU->multiThreading->runningThreadsGPUPreAnalysis > 0)
-	//	argsForGPU->multiThreading->SleepGPU();
 
 	// Clean up
 	delete[] occure_start;
 	delete[] occureMax_Start;
 	delete[] occure_LastPos;
-	//delete FoundRefID_Pos_Pairs;
 
 
 	for (auto e : loadedStreamIterators)
@@ -2543,77 +2311,22 @@ void* Analyser::TPrepareGPUAnalysis(void* args)
 			mTrashCan.lock();
 
 			trashcan.push_back(move(combiPosition));
-			//trashcan_MatchedHashStreamPos.emplace_back(move(MatchedHashStreamPos));
-			//trashcan_buffer_total_start.emplace_back(move(buffer_total_start));
-			//trashcan_loadedStreamIterators.emplace_back(move(loadedStreamIterators));
 
-			//trashcan_PrepareGPU_Arguments.emplace_back(argsForGPU);
 			mTrashCan.unlock();
 		}
 	}
-	//else
-	//{
-	//	//vector<hashmap_MatchedHashStreamPos>().swap(MatchedHashStreamPos);
 
-	//	//for (size_t iFileID = 0; iFileID < Hashmap::HashmapFileLocations.size(); iFileID++)
-	//	//	delete[] buffer_total_start[iFileID];
-	//}
 
-	//vector<hashmap_MatchedHashStreamPos>().swap(MatchedHashStreamPos);
 
-	//for (size_t iFileID = 0; iFileID < Hashmap::HashmapFileLocations.size(); iFileID++)
-	//	delete[] buffer_total_start[iFileID];
 
 
 	// IS now deleted in the worker thread
-	//delete argsForGPU;
 
 
-	//if (debug_timing)
-	//{
-	//	std::cout << "debug_timing_1: " << debug_timing_1 << "\n";
-	//	std::cout << "debug_timing_2a: " << debug_timing_2a << "\n";
-	//	std::cout << "debug_timing_2: " << debug_timing_2 << "\n";
-	//	std::cout << "debug_timing_3: " << debug_timing_3 << "\n";
-	//	std::cout << "debug_timing_4: " << debug_timing_4 << "\n";
-	//	std::cout << "debug_timing_5: " << debug_timing_5 << "\n";
-	//	std::cout << "debug_timing_6: " << debug_timing_6 << "\n";
-	//	std::cout << "debug_timing_7: " << debug_timing_7 << "\n";
-	//	std::cout << "debug_timing_8: " << debug_timing_8 << "\n";
-	//	std::cout << "debug_timing_9: " << debug_timing_9 << "\n";
-	//}
 	return NULL;
 
 }
 //
-//void Analyser::InitOccureBuffer(std::vector<SEQ_ID_t> &highestRefID, const size_t &iFileID, size_t &occureBufferSize, int * &occure_start, int * &occure, int * &occureMax_Start, int * &occureMax, int * &occure_LastPos)
-//{
-//
-//	size_t requiredBufferSize = highestRefID[iFileID] + 1;
-//	if (requiredBufferSize > occureBufferSize)
-//	{
-//		occureBufferSize = requiredBufferSize;
-//		delete[]  occure_start;
-//		occure = new int[occureBufferSize];
-//		occure_start = occure;
-//
-//
-//		delete[]  occureMax_Start;
-//		occureMax = new int[occureBufferSize];
-//		occureMax_Start = occureMax;
-//
-//		delete[]  occure_LastPos;
-//		occure_LastPos = new int[occureBufferSize];
-//	}
-//	else
-//	{
-//		occure = occure_start;
-//		occureMax = occureMax_Start;
-//	}
-//	memset(occure, 0, requiredBufferSize * sizeof(int));
-//	memset(occureMax, 0, requiredBufferSize * sizeof(int));
-//	memset(occure_LastPos, -1, requiredBufferSize * sizeof(int));
-//}
 
 // Initialise occure buffer
 void Analyser::InitialiseOccureBuffer(SEQ_ID_t highestRefID, size_t &occureBufferSize, int * &occure_start, int * &occure, int * &occureMax_Start, int * &occureMax, int * &occure_LastPos)
@@ -2660,11 +2373,6 @@ void OpenStream(ifstream* s, char* file)
 
 			if (retryCount >= Sequences::MAX_RETRY_OPEN_FILE)
 			{
-				//display->logWarningMessage << "Unable to open file handle to hashmap!" << endl;
-				//display->logWarningMessage << "Does your machine have enough resources left?" << endl;
-				//display->logWarningMessage << "Too many file handles opened." << endl;
-				//display->logWarningMessage << "Program will stop." << endl;
-				//display->FlushWarning(true);
 				cerr << "Unable to open new file stream for " << file;
 				exit(1);
 			}
@@ -2710,16 +2418,8 @@ void Analyser::PreloadReferences_HeadTail_Prereserve_Mem(vector<SEQ_ID_t>* R, ve
 				totalHeadTailChars += numCharsTail;
 				totalHeadTailChars += numCharsHead;
 
-				//if (Analyser::UltraFastMode)
-				//{
-				//	ptrHTS->Head_Size = 0;
-				//	ptrHTS->Tail_Size = 0;
-				//}
-				//else
-				//{
 				ptrHTS->Head_Size = numCharsHead;
 				ptrHTS->Tail_Size = numCharsTail;
-				//}
 				ptrHTS++;
 
 				ptrCombiPosition_Pos++;
@@ -2810,19 +2510,14 @@ void Analyser::PreloadReferences_HeadTail(vector<SEQ_ID_t>* R, vector<Enum::Lazy
 	delete s;
 
 
-	//Sequences::GetLazyContentForCuda(&sequences->referenceSequences, &Hashmap::LazyLoadingCacheCounter, &sequences->referenceSequences_Lazy, rID, nullptr, nullptr, true);
 }
 
 // Preload references from disk
 void TPreloadReferences_LoadFromDisk(Analyser::References_ToLoad* rtl_Current, Analyser::References_ToLoad* rtl_end)
 {
-	//const size_t sizeBuffer = 20 * 1024 * 1024;
-	//char Buffer[sizeBuffer];
-	//char* Buffer = new char[sizeBuffer];
 
 
 	ifstream* s = new ifstream();
-	//s->rdbuf()->pubsetbuf(Buffer, sizeBuffer);
 
 	int prev_HashmapID = 0;
 	OpenStream(s, &Hashmap::HashmapFileLocations[0][0]);
@@ -2964,9 +2659,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 	if (comboPosition->size() == 0)
 		return;
 
-	//bool useCache(true);
-	//vector<vector<char>> temp;
-	//vector<vector<char>>* ptrTemp = &sequences->referenceSequences;
 
 	size_t startTimeThreads_InQuery = clock();
 	size_t startTimeThreads_InQuery_FirstPart = clock();
@@ -2976,17 +2668,7 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 	auto begin = high_resolution_clock::now();
 
 
-	//if (useCache && Analyser::GetMemFreePercentage() - 5 > Hashmap::Hashmap_LazyLoading_Cache_FreeMemory_Percentage_Threshold)
-	//{
-	//	(*ptrTemp).resize(sequences->referenceSequences.size());
-	//	for (auto i : *References)
-	//		for (auto j : i)
-	//			if ((*ptrTemp)[j].size() == 0)
-	//				Sequences::GetLazyContentASync(refStreamPos, &sequences->referenceSequencesSizes, j, &(*ptrTemp)[j]);
-	//}
 
-	//vector<hashmap_HeadTailBuffer>* HashmapHeadTailBuffers = new vector<hashmap_HeadTailBuffer>();
-	//HashmapHeadTailBuffers->resize(Hashmap::HashmapFileLocations.size());
 
 
 	size_t count = 0;
@@ -3016,12 +2698,10 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 	mutex mutex_ReferenceSequences_HeadTail_Buffer;
 	for (int i = 0; i < References->size(); i++)
 	{
-		//Asynchronise::wait_for_futures_on_full_vector(&_futures, min(multiThreading->maxCPUThreads, 10000));
 
 
 		if ((*References)[i].size() != 0)
 			PreloadReferences_HeadTail_Prereserve_Mem(&(*References)[i], &sequences->referenceSequences_Lazy, &sequences->referenceSequencesSizes, ptrCombiPosition, ptrCombiPosition_Last, ptrheadTailSequences, refStreamPos, considerThreshold, &ReferenceSequences_HeadTail_Buffer_Size, &mutex_ReferenceSequences_HeadTail_Buffer);
-		//PreloadReferences_HeadTail_Prereserve_Mem, &(*References)[i], &sequences->referenceSequences_Lazy, &sequences->referenceSequencesSizes, ptrCombiPosition, ptrCombiPosition_Last, ptrheadTailSequences, refStreamPos, considerThreshold, &ReferenceSequences_HeadTail_Buffer_Size, &mutex_ReferenceSequences_HeadTail_Buffer)	_futures.push_back(std::async(launch::async, PreloadReferences_HeadTail_Prereserve_Mem, &(*References)[i], &sequences->referenceSequences_Lazy, &sequences->referenceSequencesSizes, ptrCombiPosition, ptrCombiPosition_Last, ptrheadTailSequences, refStreamPos, considerThreshold, &ReferenceSequences_HeadTail_Buffer_Size, &mutex_ReferenceSequences_HeadTail_Buffer));
 
 
 		ptrCombiPosition++;
@@ -3032,16 +2712,13 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 	Asynchronise::wait_for_futures(&_futures);
 
 	*ReferenceSequences_Buffer = new char[ReferenceSequences_HeadTail_Buffer_Size];
-	//ReferenceSequences_Buffer = (char*)malloc(ReferenceSequences_HeadTail_Buffer_Size);
 
 
 
-	//std::cout << " reserve mem: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 
 
-	//cout << "Load from disk..." << endl;
 
 
 	// Build list of pointers to be able to load the sequences from disk
@@ -3095,7 +2772,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 				ptrHT_ij->Head = ptrHTLBuffer;
 				if (numCharsHead != 0)
 					toLoad->emplace_back(StreamPos, ptrHTLBuffer, hashmapID, numCharsHead);
-				//toLoad->emplace_back(StreamPos, &ptrHT_ij->Head, hashmapID);
 				ptrHTLBuffer = ptrHTLBuffer + numCharsHead;
 
 
@@ -3105,7 +2781,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 				ptrHT_ij->Tail = ptrHTLBuffer;
 				if (numCharsTail != 0)
 					toLoad->emplace_back(StreamPos, ptrHTLBuffer, hashmapID, numCharsTail);
-				//toLoad->emplace_back(StreamPos, &ptrHT_ij->Tail, hashmapID);
 				ptrHTLBuffer = ptrHTLBuffer + numCharsTail;
 
 
@@ -3127,25 +2802,15 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 
 
 
-	//std::cout << " Make to load vector: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
-	//int numThreads = min(multiThreading->maxCPUThreads, 4);
-	//if (numThreads < 4)
-	//	if (numThreads < 1)
-	//		numThreads = 1;
-	//	else
-	//		numThreads = 2;
 
 	mtSort_ToLoad(toLoad->data(), toLoad->size(), 1);
 
-	//std::cout << " Sorted load vector: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 	begin = high_resolution_clock::now();
 
 	size_t numOfThreads = 20;// min((size_t)multiThreading->maxCPUThreads, min(toLoad->size(), (size_t)200)); // Don't use to much, since every thread opens a new ifstream which takes time
 	numOfThreads = max((size_t)1, numOfThreads);
-	//size_t numOfToLoads_PerThread = 3000;
-	//numOfThreads = max((size_t)1, min((size_t)multiThreading->maxCPUThreads, toLoad->size() / numOfToLoads_PerThread));
 
 
 	if (numOfThreads != 0 &&
@@ -3172,7 +2837,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 
 		Asynchronise::wait_for_futures(&_futures);
 
-		//std::cout << " Loaded from disk: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 		begin = high_resolution_clock::now();
 	}
 
@@ -3182,16 +2846,13 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 	if (UseTrashCan)// && Hashmap::Hashmap_Load_Reference_Memory_UsageMode != Enum::Hashmap_MemoryUsageMode::High)
 	{
 		mTrashCan.lock();
-		//trashcan_HashmapHeadTailBuffers.push_back(HashmapHeadTailBuffers);
 		trashcan_Reference_ToLoad.push_back(toLoad);
 		mTrashCan.unlock();
 	}
 	else
 	{
 		delete toLoad;
-		//delete HashmapHeadTailBuffers;
 	}
-	//}
 
 
 
@@ -3267,8 +2928,6 @@ void ClearThrashCan(bool EnsistRun = false)
 
 		if (stopClearTrashcan)
 			return;
-		//t.clear();
-		//t.shrink_to_fit();
 	}
 
 
@@ -3278,8 +2937,6 @@ void ClearThrashCan(bool EnsistRun = false)
 
 		if (stopClearTrashcan)
 			return;
-		//t->clear();
-		//t->shrink_to_fit();
 		delete t;
 	}
 
@@ -3297,8 +2954,6 @@ void ClearThrashCan(bool EnsistRun = false)
 
 		if (stopClearTrashcan)
 			return;
-		//t->clear();
-		//t->shrink_to_fit();
 		delete t;
 	}
 
@@ -3353,10 +3008,6 @@ void Analyser::CleanUp()
 
 #ifdef __linux__
 
-	//for (pthread_t wt : workerThreads)
-	//{
-	//	//delete wt;
-	//}
 #else
 
 	for (auto wt : workerThreads)
@@ -3379,13 +3030,7 @@ void* TPrepareGPUAnalysis_Worker(void*)
 	MultiThreading mt;
 
 	vector<hashmap_streams*>  referenceHashMap_Lazy;
-	//referenceHashMap_Lazy.reserve(Hashmap::referenceHashMap_Lazy->size());
 
-	//for (auto rm : *Hashmap::referenceHashMap_Lazy)
-	//{
-	//	hashmap_streams* newRM = new hashmap_streams(*rm);
-	//	referenceHashMap_Lazy.emplace_back(newRM);
-	//}
 
 
 	vector<hashmap_MatchedHashStreamPos*> MatchedHashStreamPos;
@@ -3438,9 +3083,7 @@ void* TPrepareGPUAnalysis_Worker(void*)
 		for (size_t i = 0; i < Hashmap::HashmapFileLocations.size(); i++)
 			MatchedHashStreamPos[i]->clear();
 
-		//fWorkerThreads_tPrepare_Mutex.lock();
 		numWorkers_Active--;
-		//fWorkerThreads_tPrepare_Mutex.unlock();
 	}
 
 	return NULL;
@@ -3465,7 +3108,7 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 
 	bool AllSequencesAnalysed(false);
 	int cntHardwareExecutionJobs = 0;
-	size_t numOfQuerySequences = (sequences->inputSequences->size());// / 2);
+	size_t numOfQuerySequences = (sequences->inputSequences->size());
 	if (bUseReverseComplementInQuery)
 		numOfQuerySequences /= 2;
 
@@ -3483,7 +3126,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 	display->DisplayHeader("Start analysing");
 	display->DisplayTitle("* = Auto increase system active.", true);
 	display->DisplayTitle("    (Trying to determine the optimal blocksize for the combination of your data and hardware-> Time estimation available during this process is an overestimation.)", true);
-	//display->DisplayTitle("    (Trying to determine the optimal blocksize for the combination of your data and hardware-> No time estimation available during this process.)", true);
 	display->ShowProgressHeading(false);
 
 	size_t startTimeAnalyse = time(NULL);
@@ -3500,11 +3142,10 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 	size_t numCores = (size_t)max((unsigned int)1, thread::hardware_concurrency());
 	size_t TotalPrepareThreads = (size_t)min((size_t)this->multiThreading->maxCPUThreads, (numCores * 40) + 1);
 	size_t numWorkers = numCores * 4;
-	numWorkers_Max_Concurent_Active = numWorkers; // / 2;
+	numWorkers_Max_Concurent_Active = numWorkers;
 	numWorkers_Active = 0;
 	TPrepareGPUAnalysis_Worker_Active = false;
 
-	//cout << "numWorkers: " << numWorkers << endl;
 	for (size_t i = 0; i < numWorkers; i++)  // * 4 so we can run TPrepareGPUAnalysis which are clearing memory and analyzing together
 	{
 
@@ -3562,7 +3203,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 			}
 			else
 			{
-				//display->logWarningMessage << "Unable to start a new thread to analyse current sequence!" << endl;
 				display->logWarningMessage << "Does your machine have enough resources left?" << endl;
 				display->logWarningMessage << "Try to set Hardware_BlockSize_AutoIncrease_Enabled=0 for your CPU in your configuration or lower the Hardware_maxCPUThreads setting until you don't get this error." << endl;
 				display->logWarningMessage << "Error phase: Pre process" << endl;
@@ -3598,7 +3238,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 
 			auto fullbegin = high_resolution_clock::now();
 
-			//cout << "(Node:" << multiNodePlatform->Node_Current_Index << ") " << "AllSequencesAnalysed (begin of while): " << Query_Processed_LastID << endl;
 			if (!AllSequencesAnalysed && hardware->DeviceQueueSize[DeviceID] < Hardware::MaxDeviceQueueSize)
 			{
 
@@ -3622,28 +3261,20 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				printf(" Start since last time (%f sec) \n", mDebugTime / 1000);
 #endif
 
-				//cout << "GO" << endl;
 
 				// First do some cleanup and try to keep memory usage efficient
 				// Check how much memory is left and clean up the hashmap lazy loading cache if needed
 
-				/*
-				if (Hashmap::Use_Experimental_LazyLoading)
-					Hashmap::TidyLazyLoadingCache(Analyser::GetMemFreePercentage(), sequences);*/
 
 				clock_t begin_time_total = clock();
 
 
 
 				//// Lock the device, so we protect the cache from being deleted by the 'tidy' method
-				//if (Hardware::MaxDeviceQueueSize == 1)
-				//	while (multiThreading->mutexAnalysis[DeviceID])
-				//		multiThreading->SleepWaitForCPUThreads();
 
 
 				multiThreading->mutexAnalysis[DeviceID] = true;
 
-				//multiThreading->mutexAnalysis[DeviceID].lock();
 				multiThreading->mutGPUResults.lock();
 
 
@@ -3651,9 +3282,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				hardware->DeviceQueueSize[DeviceID]++;
 
 				// Prereset the device (in parallel so when it takes a long time, we can do de preperation of the data in parallel)
-//#if defined(__CUDA__)
-//				future<void> futureCudaDeviceReset = std::async(CudaDeviceResetAsync, hardware->DeviceID[DeviceID]);
-//#endif
 
 				// Prepare input data
 				size_t blockSize = hardware->BlockSize_Current[DeviceID];
@@ -3662,7 +3290,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				SEQ_ID_t offsetStart = offset;
 				Query_Processed_LastID += blockSize;
 
-				//cout << "GO2" << endl;
 				// If Load is divided over platforms, check if we're already at the end of all sequences after this run.
 				// Recalculate the number of sequences if that is the case.
 				if (multiNodePlatform->divideSequenceReadBetweenNodes)
@@ -3685,13 +3312,9 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				}
 
 
-		/*		cout << "blockSize: " << blockSize << endl;
-				cout << "offset: " << offset << endl;
-				cout << "Query_Processed_LastID: " << Query_Processed_LastID << endl;*/
 
 
 
-				//std::cout << " Exec 1: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 				begin = high_resolution_clock::now();
 
 				// Initialise the working order for current hardware
@@ -3700,7 +3323,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 
 				// Pause CPU analysis to give time for preparation fase forTPreloadReferences_LoadFromDisk_LocalBuffer current hardware device.
 				// This will prevent stalling the GPU since it will get full CPU support.
-				//multiThreading->PauseCPUAnalysis = true;
 
 				if (hardware->Type[DeviceID] == Hardware::HardwareTypes::GPU)
 					multiThreading->SetGPUActive(true, hardware->DeviceID[DeviceID]);
@@ -3789,12 +3411,11 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 					{
 						fWorkerThreads_tPrepare_Jobs.emplace_back(new PrepareGPU_Arguments());
 
-						PrepareGPU_Arguments* pgArgs = fWorkerThreads_tPrepare_Jobs.back();// = new PrepareGPU_Arguments();
+						PrepareGPU_Arguments* pgArgs = fWorkerThreads_tPrepare_Jobs.back();
 
 						pgArgs->AnalysisArguments = argsForGPU;
 
 						pgArgs->QueryIDs.insert(pgArgs->QueryIDs.begin(), qIDs_ForThreads[i].begin(), qIDs_ForThreads[i].end());
-						//pgArgs->QueryIDs = move(vector<SEQ_ID_t>(qIDs_ForThreads[i]));
 						pgArgs->ThreadResultID = i;
 						pgArgs->NumQIDs_PerThread = numQIDs_PerThread;
 						pgArgs->ThreadID = this->multiThreading->activeThreads.size();
@@ -3823,7 +3444,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 						q.clear();
 					qIDs_ForThreads.clear();
 
-					//std::cout << " Exec - Add to and start: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
 					begin = high_resolution_clock::now();
 
 
@@ -3839,11 +3459,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 					// You could check which threads are already ready and add its return information in the main variables (done below)
 					// You should check in order, so only proceed with the next folowing thread (you could do this in other multithread situations as well)
 					// Wait until all threads are really finished running
-					//while (this->multiThreading->runningThreadsGPUPreAnalysis > 0)
-					//{
-					//	// Just give the CPU some rest..
-					//	this->multiThreading->SleepGPU();
-					//}
 
 
 
@@ -3855,28 +3470,10 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 #endif
 
 					ClearThrashCan(true);
-					//fDeletetrashcan.push_back(async(launch::async, ClearThrashCan, false));
-
-					//cout << " voor: " << Analyser::GetMemFreePercentage() << endl;
-					//
-					//#ifdef show_timings
-					//					auto beginPreload = high_resolution_clock::now();
-					//
-					//#endif
-					//
-					//
-					//#ifdef show_timings
-					//
-					//					std::cout << "Total loading head tail reference data : " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - beginPreload).count() << "\n";
-					//					begin = high_resolution_clock::now();
-					//#endif
 
 
-					//cout << " na: " << Analyser::GetMemFreePercentage() << endl;
-					//argsForGPU->matchedReferencesPerQuery_HeadTailSequences.clear();
-					//vector<vector<vector<Enum::HeadTailSequence>>>().swap(argsForGPU->matchedReferencesPerQuery_HeadTailSequences);
 
-					//cout << " er: " << Analyser::GetMemFreePercentage() << endl;
+
 
 
 
@@ -3885,7 +3482,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 						if (Query_Processed_LastID != numOfQuerySequences &&
 							!(multiNodePlatform->divideSequenceReadBetweenNodes && Query_Processed_LastID > multiNodePlatform->Analyse_Sequences_To_Index))
 						{
-							//cout << argsForGPU->querySequences.size() << "Not full" << endl;
 
 							offset = Query_Processed_LastID;
 
@@ -3917,7 +3513,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 						addSequencesToArgs = false;
 
 
-					//cout << "addSequencesToArgs:  " << addSequencesToArgs << endl << flush;
 
 
 					begin = high_resolution_clock::now();
@@ -3932,10 +3527,7 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 					continue;
 				}
 
-				//cout << "Start calc... " << endl << flush;
 
-				//vector<vector<char>> vAgainst(sequences->referenceSequences);
-				//argsForGPU->referenceSequences = vAgainst;
 				argsForGPU->sequences = sequences;
 				argsForGPU->GPUEngine = &hardware->Devices[DeviceID];
 				argsForGPU->numOfQueriesPigyBacked = Query_Processed_LastID - offsetStart;
@@ -3955,21 +3547,14 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				argsForGPU->Output_HighestScoredResultsOnly = Output_HighestScoredResultsOnly;
 				argsForGPU->threadID = (double)(multiThreading->activeThreads.size());
 				argsForGPU->PrepareSpentTime = duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin_prepare).count();
-				//argsForGPU->threadID = (double)(multiThreading->activeThreads.size() + 1);
 
 
 
 				if (hardware->Type[DeviceID] == Hardware::HardwareTypes::GPU)
 					multiThreading->SetGPUActive(false, hardware->DeviceID[DeviceID]);
 
-				//multiThreading->GPUsActive[hardwareID] = false;
-				//multiThreading->PauseCPUAnalysis = false;
 
 
-//#if defined(__CUDA__)
-//				// Wait until we are sure the device has been reset
-//				futureCudaDeviceReset.wait();
-//#endif
 
 				multiThreading->mutMainMultithreads.lock();
 
@@ -3988,7 +3573,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				int errorCode = 0;
 				// Protect against a failed start of a new thread. Wait some time and try again; resources might be free after a while.
 				// Auto increase mode will downsize the number of threads, so we will find the optimal #threads automatically.
-				//cout << "Start threads... " << endl << flush;
 
 				while (!threadStarted)
 				{
@@ -4145,8 +3729,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 	}
 
 	multiThreading->TerminateFinishedThreads(true);
-	//ClearThrashCan();
-	//fDeletetrashcan.clear();
 	stopClearTrashcan = true;
 
 	// Show that we are ready

@@ -62,8 +62,6 @@ public:
 
 	struct SaveHashmapPreCalculates {
 		SEQ_ID_t refIDMin;
-		//SEQ_ID_t refID_Dif;
-		//SEQ_ID_t refPOS_Dif;
 		SEQ_ID_t refPOSMin;
 		size_t numSeconds;
 		BYTE_CNT bytes_currentRefID;
@@ -85,15 +83,8 @@ public:
 
 	struct HashPosID {
 
-		//void construct(char* c, do_not_initialize_tag) const {
-		//	// do nothing
-		//}
-		//HashPosID() 	{}
 
 
-		//HashPosID() {
-		//	// do nothing
-		//}
 
 		HASH_t hash;
 		PosID PosIDs;
@@ -114,7 +105,6 @@ public:
 	int HASH_Supported_Bytes = sizeof(HASH_t);
 	static vector<string> HashmapFileLocations;
 	static vector<ifstream*> HashmapFileLocations_IFStream;
-	//static vector<mutex*> HashmapFileLocations_Lock;
 
 	static SEQ_AMOUNT_t TBuildHashMapAnalysedSequences; // Current amount of sequences which are done during Threading
 	bool Save_Hashmap_Database = true;
@@ -148,17 +138,13 @@ public:
 	void LoadHashMapFromHashmapDB(ifstream* pFileMap, vector<int32_t>* NCBITaxIDs, hashmap_streams* refHashMap_Lazy, Hashmap::HashmapSettings* hashSettings, streampos spEnd, streampos* First_PosData_HashStreamPos);
 
 
-	//static unordered_map<HASH_t, pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>>* referenceHashMapPaired;
 
 	static unordered_map<HASH_t, vector<SEQ_ID_t>>* referenceHashMap;
-	//static vector<unordered_map<HASH_t, HASH_STREAMPOS>*>* referenceHashMap_Lazy;
-	//static vector<unordered_map<HASH_t, pair<SEQ_POS_t, HASH_STREAMPOS>>*>* referenceHashMap_Lazy;
 	static unordered_map<HASH_t, vector<SEQ_POS_t>>* referenceHashMapPositions;
 	static unordered_map<HASH_t, size_t>* referenceHashMap_UsageCount;
 
 	static vector<unordered_map<HASH_t, HASH_STREAMPOS>*>* referenceHashMapPositions_Lazy;
 	static vector<size_t> LazyLoadingCacheCounter;
-	//static vector<unordered_map<HASH_t, pair<SEQ_POS_t, HASH_STREAMPOS>>*>* referenceHashMapPositions_Lazy;
 	static size_t GetSizeOfReferenceSequencesInCache(vector<vector<char>> v);
 
 	template<typename T>
@@ -166,32 +152,22 @@ public:
 
 	static void ResetHashmapTable();
 
-	//void* CalculateHashCombinations(void* args); // commented since we didn't find any use
 
 #ifdef _WIN32
 	std::wstring s2ws(const std::string& s);
 #endif
 	void ReadHashmapFile_Future(size_t startTime, vector<string> FileLocation, int i, vector<SEQ_ID_t> * referenceHashStreamPos, vector<Enum::LazyData> * referenceSequences_Lazy, vector<SEQ_ID_t> * referenceSequenceSizes, vector<Enum::LazyData> * referenceHeaders_Lazy, vector<SEQ_ID_t> * referenceHeadersHashStreamPos, vector<SEQ_ID_t> * referenceHeaderSizes, atomic_size_t* sizeLoaded);
 	bool ReadHashmapFile(vector<string> FileLocation, vector<vector<char>> *referenceSequences, vector<vector<char>*> *referenceHeaders, vector<Enum::LazyData> *referenceSequences_Lazy, vector<HASH_STREAMPOS> *referenceHashStreamPos, vector<HASH_STREAMPOS> *referenceHeadersHashStreamPos, vector<SEQ_ID_t> *referenceHeaderSizes, vector<SEQ_ID_t>* referenceSequenceSizes, vector<Enum::LazyData> *referenceHeaders_Lazy);
-	//bool ReadHashmapFile(vector<string> FileLocation, vector<vector<char>> *referenceSequences, vector<vector<char>> *referenceHeaders, vector<Enum::LazyData> *referenceSequences_Lazy, vector<Enum::LazyData> *referenceHeaders_Lazy);
 
-//bool ReadHashmapFile(vector<string> FileLocation, vector<vector<char>> *referenceSequences, vector<vector<char>> *referenceHeaders);
-//void LoadHashMapFromHashmapDB(char* pFileMap);
-//void LoadHashMapFromHashmapDB(ifstream* pFileMap, unordered_map<HASH_t, HASH_STREAMPOS>* refHashMap_Lazy, unordered_map<HASH_t, HASH_STREAMPOS>* refHashMapPositions_Lazy);
-//void LoadHashMapFromHashmapDBV2(ifstream* pFileMap);
-//void LoadHashMapFromHashmapDB(ifstream* pFileMap, unordered_map<HASH_t, pair<SEQ_POS_t, HASH_STREAMPOS>>* refHashMap_Lazy, unordered_map<HASH_t, pair<SEQ_POS_t, HASH_STREAMPOS>>* refHashMapPositions_Lazy);
 	bool LoadReferenceDataFromHashmapDB_SuperLazy(ifstream* infile, vector<Enum::LazyData>* dest, vector<HASH_STREAMPOS>* destReferenceStreamPos, vector<SEQ_ID_t>* destReferenceSizes, size_t* numberItems, int hashmapID, BYTE_CNT BytesToReadData);
-	//bool LoadReferenceDataFromHashmapDB_SuperLazy(ifstream* infile, vector<Enum::LazyData>* dest, size_t* numberItems, int hashmapID, BYTE_CNT BytesToReadData);
 
 	bool LoadReferenceDataFromHashmapDB_Lazy(ifstream* fPath, vector<Enum::LazyData>* dest, int hashmapID, BYTE_CNT BytesToReadData);
-	//bool LoadReferenceDataFromHashmapDB(char* pBuffer, vector<vector<char>>* dest);
 
 	bool LoadReferenceDataFromHashmapDB(ifstream* infile, vector<char*>* dest, size_t numChars);
 	bool LoadReferenceDataFromHashmapDB(ifstream* infile, vector<vector<char>>* dest, vector<SEQ_ID_t>* sizes, size_t numItems);
 	///
 /// Build a hashmap table based on the loaded reference file
 ///
-//void Hashmap::BuildHashmapTable(string outPath, size_t ReferenceID_Offset)
 	vector<string> BuildHashmapTable(char* HashmapFileLocation, size_t ReferenceID_Offset = 0);
 	string GetHashmapFileName(char* HashmapFileLocation, size_t prefixID = 0);
 	void ConvertHashesFromThreadToHashmap(size_t vHashBuildByThreads_size);
@@ -202,7 +178,6 @@ public:
 	static void* TBuildHashmapForReference_UsingDiskSpace(void* args);
 	static void* TBuildHashmapForReference(void* args);
 	// http://eternallyconfuzzled.com/tuts/algorithms/jsw_tut_hashing.aspx [Bernstein hash]
-	//static size_t hashNew(const char* s);
 
 	static uint32_t CreateHash32(unsigned char* key, int len);
 	static uint64_t CreateHash64(unsigned char * key, int len);
@@ -214,15 +189,12 @@ public:
 
 	static uint8_t pearsonHash(unsigned char* key, int len, uint8_t* lookupTable);
 	static uint16_t pearsonHash16(unsigned char* key, int len);
-	//static uint8_t  pearsonHash(std::string message, uint8_t* lookupTable);
-	//static uint16_t pearsonHash16(std::string message);
 	static uint32_t pearsonHash24(unsigned char* key, int len);
 
 
 
 	static bool IsReferenceHashMapDatabase(char* Path);
 	static int32_t LoadedBytes;
-	//bool IsTaxonomyFileProvided = false;
 
 	HASH_t GetLoadedThreshold();
 	static int GetHashmapID(size_t referenceID);
@@ -247,8 +219,6 @@ private:
 
 	int maxThreadsHashmap = 50;
 	//
-	// 2 = lazy loading with HASH-NumID's-RefID's  
-	// 3 = HASH-HASH_STREAMPOS-Hash-HASH_STREAMPOS .... NumID's-RefIDs
 	int32_t hashmapVersion = 4; // used to check if we load a hashmap which we can understand (or load differently in the future?)
 	LogToScreen warningStream;
 	LogManager *logFileManager;
@@ -263,17 +233,6 @@ private:
 	static int32_t *ConsiderThreshold;
 
 
-	//struct CalculateHashCombinationsArgs {  // commented since we didn't find any use
-	//	size_t QueryFrom;
-	//	size_t NumberOfQueries;
-	//	unordered_map<int32_t, vector<int>>* refHashMap;
-	//	unordered_map<int, vector<int>>* ptrQueryReferenceCombination;
-	//	unordered_map<int32_t, vector<unordered_set <int>>>* ptrQueryReferenceCombinationPositions;
-	//	size_t* ptrfoundNum;
-	//	int ptrThresholdMatrix;
-	//	int ptrSteppingQuery;
-	//	int ptrThresholdSizeRef;
-	//};
 
 	struct BuildHashmapTableArgs {
 		bool thisAnalysesUsedForTiming;

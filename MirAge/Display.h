@@ -71,7 +71,6 @@ public:
 	void ShowProgressHeading(bool showEndBlock);
 	void ShowLoadingProgress(size_t currentPosition, size_t TotalPositions, int *previousProgressMessageLength, size_t startTimeLoading, size_t *lastTimeDisplay);
 	void ShowProgress(size_t queriesAnalysedCurrentRun, size_t totalSequencedAnalysed, size_t totalSequencesToAnalyse, size_t duplicateSequences, int hardwareID, string hardwareTypeName, int node_Current_Index, size_t timeStartProgram, int percentageFreeMem, size_t startTimeAnalyse = 0, bool blocksizeStabilised = false);
-	//void ShowProgress(size_t queriesAnalysedCurrentRun, size_t totalSequencedAnalysed, size_t toalSequencesToAnalyse, int hardwareID, string hardwareTypeName, size_t spentSecondsFromInitialising, size_t spentMinutesFromInitialising, size_t spentHoursFromInitialising, int node_Current_Index, size_t estimatedSeconds = 0, size_t estimatedMinutes = 0, size_t estimatedHours = 0, bool blocksizeStabilised = false);
 
 
 	double GetEstimatedSeconds(size_t startTime, size_t totalSize, size_t currentSize);

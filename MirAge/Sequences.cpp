@@ -535,7 +535,6 @@ void Sequences::ReadFastaSequencesFromMem(string FileDescription, char* FileLoca
 	// Should we build a hashmap?
 	if (BuildHashmapDuringRead != nullptr)
 	{
-		//cout << "ReadFastaFromMem, start building hashmap for #seqs:" << pSequences->size() << ", done " << numSequencesDone << " out of " << newHeaderPositions.size() - 1 << endl;
 		numSequencesDone += pSequences->size();
 
 		// Add reverse complements of all sequences
@@ -554,7 +553,6 @@ void Sequences::ReadFastaSequencesFromMem(string FileDescription, char* FileLoca
 		files->referenceFilePath.insert(files->referenceFilePath.end(), NewHashmapPaths.begin(), NewHashmapPaths.end());
 		BuildHashmapDuringRead->SaveHashMapOutput_Prefix++;
 
-		//cout << "ReadFastaFromMem, clear sequences, headers and hashmap" << endl;
 	}
 
 	// Remove any progressbar information
@@ -767,7 +765,6 @@ void Sequences::ReadFastaSequencesFromFile(string FileDescription, char* FileLoc
 #ifdef __linux__
 		munmap(pFileMap, lenFile);
 #else
-		//in.clear();
 		mmapMemStream.clear();
 		UnmapViewOfFile(pFileMap);
 		CloseHandle(hMapHnd);
@@ -793,10 +790,7 @@ void Sequences::ReadFastaSequencesFromFile(string FileDescription, char* FileLoc
 /// Complement DNA
 ///
 void Sequences::reverseComplementDNA(vector<char>* src, vector<char>* dest, size_t NumPerThread)
-//vector<char> Sequences::reverseComplementDNA(vector<char>* dnaSeq)
 {
-	//vector<char>* d = (*dest)[dest_i]; // retVal(dnaSeq->size());
-	//string retVal = string(dnaSeq->begin(), dnaSeq->end());
 	auto complement = [](const char nucl) {
 		switch (nucl) {
 		case 'A': return 'T';
@@ -1208,7 +1202,6 @@ void Sequences::IdentifyDuplicates(vector<vector<char>>* list)
 		{
 			vector<int> ids(1);
 			ids[0] = i;
-			//(*DuplicateIDs)[i].push_back(i);
 
 			// don't check for duplicates on the last sequence
 			for (int j = i + 1; j < (*list).size(); j++)
@@ -1411,7 +1404,7 @@ void Sequences::GetLazyContent_HeadTail(vector<Enum::LazyData>* reference_Lazy, 
 		vMutex[hashmapID]->unlock();
 	}
 
-	dest->SequenceLength = (*reference_lazy_sizes)[refID];// numChars;
+	dest->SequenceLength = (*reference_lazy_sizes)[refID];
 	size_t numCharsTail = min(considerThreshold, dest->SequenceLength - tail->Reference);
 
 

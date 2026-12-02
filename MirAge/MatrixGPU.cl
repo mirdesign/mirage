@@ -36,7 +36,7 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 																		 // todo-later: make 6000 not hardcoded?
 	bool rowHitCurrent[6000] = { false }; // using local mem saves 1000 mb with 2000 sequences of global memory. This way we can upscale the number of sequences drasticly
 
-	__global const unsigned char* dataQuery = seqQuerys + seqStartingPointsQuerys[get_global_id(0)]; //seqStart;
+	__global const unsigned char* dataQuery = seqQuerys + seqStartingPointsQuerys[get_global_id(0)];
 	__global const unsigned char* dataAgainst = seqAgainst + seqStartingPointsAgainst[iAgainst];
 
 
@@ -45,8 +45,6 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 	unsigned int diagonalRepeatedTotalScore = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[2]
 	unsigned int diagonalTotalConcidered = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[4]
 
-											  //int ThresholdPlusOne = CONSTANT_THRESHOLD + 1;
-											  //int ThresholdAddScore = (CONSTANT_THRESHOLD * (CONSTANT_THRESHOLD + 1)) / 2;
 	unsigned int seqLengthQueryMinusThreshold = _seqLengthQuery - (CONSTANT_THRESHOLD + 1);
 
 	__global const unsigned char* ptDataAgainstEnd = dataAgainst + _seqLengthAgainst;
@@ -79,7 +77,6 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 
 
 				// from rowStart till end
-				//memset(rowHitCurrent + rowStart, true, numMatched);
 				for (bool* filler = rowHitCurrent + rowStart; filler < rowHitCurrent + rowStart + numMatched;filler++)
 					*filler = true;
 
@@ -91,7 +88,6 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 
 
 															  // Since it is possible to end up in the middle of a matching region (we skip with the half of the threshold during hashmap mapping with the query sequence)
-															  // try to add some more information by going back
 
 				for (unsigned int rowReverse = numMatched + 1; rowReverse <= row - 1 && rowReverse <= ptDataAgainst - (dataAgainst + dataAgainstStart); rowReverse++)
 				{
@@ -119,10 +115,6 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 	blockIdx : This variable contains the block index within the grid.
 	blockDim : This variable and contains the dimensions of the block.
 	threadIdx : This variable contains the thread index within the block.*/
-	/*
-	get_global_id(0)=QueryID
-	get_global_id(1)=RefID
-	get_global_size(1)=NumOfQueries*/
 	const unsigned int scoreID = (get_global_id(0)*get_global_size(1)) + get_global_id(1); //  __mul24(blockDim.x, blockIdx.y) + threadIdx.x = ThreadID
 
 
@@ -136,13 +128,10 @@ __kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, glo
 		float percentageMatch = ((float)100 / (float)_seqLengthQuery) * (float)rowHitsFlat;
 
 		//removed this, since rowHitsFlat can never be > _seqLengthQuery since it is contructed inside a loop of length _seqLengthQuery
-		//if (percentageMatch > 100)
-		//	percentageMatch = 100;
 
-		float score = (float)diagonalRepeatedTotalScore / (float)diagonalTotalConcidered;// __fdividef(diagonalRepeatedTotalScore, diagonalTotalConcidered); // (float)score_concidered[0] / (float)score_concidered[2];
-		//printf("%.6f %.6f %d %d\n", ((score / (float)100.0) * percentageMatch), percentageMatch, diagonalRepeatedTotalScore, diagonalTotalConcidered);
+		float score = (float)diagonalRepeatedTotalScore / (float)diagonalTotalConcidered;
 		PercentageMatches[scoreID] = percentageMatch;
-		Scores[scoreID] = ((score / (float)100) * percentageMatch);// -((score / 100.0)*duplicatePenaltyPercentage);//+((score / 100.0)*percentageDoubles); // (float)score_concidered[0] / (float)score_concidered[2];
+		Scores[scoreID] = ((score / (float)100) * percentageMatch);
 	}
 	else
 	{

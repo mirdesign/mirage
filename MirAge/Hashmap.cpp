@@ -239,7 +239,6 @@ void Hashmap::ReadHashmapFile_Future(size_t startTime, vector<string> FileLocati
 			(*MultipleHashmaps_SequenceOffset)[i] = loaded_TotalNumberOfReferences;
 
 
-		//cout << "Hashmap::referenceHashMap_Lazy->at(i)->size(): " << Hashmap::referenceHashMap_Lazy->at(i)->size() << endl;
 		display->DisplayTitle("Pre-Load reference sequences:");
 
 		// Preload reference sequences
@@ -270,7 +269,6 @@ void Hashmap::ReadHashmapFile_Future(size_t startTime, vector<string> FileLocati
 			LoadReferenceDataFromHashmapDB(&infile, &sequences->referenceSequences_Buffer, numChars);
 			infile.seekg(spBefore); // Reset position to beginning of the data
 			display->DisplayValue("Done", true);
-			//cout << endl << "\t\t startGetRefSeqs took:.. " << time(NULL) - startGetRefSeqs << endl;
 		}
 	
 		sequences->referenceSequences.resize(loaded_TotalNumberOfReferences, vector<char>());
@@ -481,8 +479,6 @@ void Hashmap::LoadHashMapFromHashmapDB(ifstream* infile, vector<int32_t>* NCBITa
 	size_t startTimeLoading = time(NULL);
 	size_t infoTime = time(NULL) - (Display::ProgressLoading_ShowEvery_Second + 1);
 
-	//cout << endl << "Before Load hashmap, free mem: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
-	//cout << endl << "loaded_Hashes: " << loaded_Hashes << endl << flush;
 
 	display->DisplayTitle("Load hashmap (Lazy): ", false);
 	display->ShowLoadingProgress(0, loaded_Hashes, &previousProgressLength, startTimeLoading, &infoTime);
@@ -501,9 +497,6 @@ void Hashmap::LoadHashMapFromHashmapDB(ifstream* infile, vector<int32_t>* NCBITa
 	size_t LoadingProcess_FinalAmount = loaded_Hashes * 2;
 	display->ShowLoadingProgress(0, LoadingProcess_FinalAmount, &previousProgressLength, startTimeLoading, &infoTime);
 
-	//cout << "loaded_Hashes: " << loaded_Hashes << endl;
-	//cout << "loaded_Hashes_ByPercentage: " << loaded_Hashes_ByPercentage << endl;
-	//cout << "loaded_Hashes_ByPercentage: " << Hashmap::Hashmap_Load_Hashmap_Percentage << endl;
 
 	// Initialise streampositions
 	pair<HASH_t, Enum::HASH_STREAMPOS_INFO>* bufferedPairs = new pair<HASH_t, Enum::HASH_STREAMPOS_INFO>[loaded_Hashes_ByPercentage];
@@ -567,7 +560,6 @@ void Hashmap::LoadHashMapFromHashmapDB(ifstream* infile, vector<int32_t>* NCBITa
 	NCBITaxIDs->resize(offsetRefStrPos + (numberItems));
 	infile->read((char*)(NCBITaxIDs->data() + (offsetRefStrPos)), sizeof(int32_t) * (numberItems));
 
-	//cout << endl << display->GetTimeMessage(time(NULL) - startTimeLoading);
 
 	display->EraseChars(previousProgressLength);
 
@@ -1005,7 +997,6 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 	size_t numHashesPerDatabaseFile = numReferenceChars;
 	size_t numHashesPerDatabaseFile_Initial = numHashesPerDatabaseFile;
 
-	//cout << endl << "Before start building.. after rehash: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 	size_t startTimeLoading = time(NULL);
 	size_t infoTime = startTimeLoading - (Display::ProgressLoading_ShowEvery_Second + 1);
@@ -1030,7 +1021,6 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 	size_t index_vHashBuildByThreads = 0;
 	size_t maxBuildHashThreads = 0;
 
-	//cout << " Start loop" << numHashesPerDatabaseFile << endl;
 
 	for (int firstRefID = 0; firstRefID < sequences->referenceSequences.size(); firstRefID += refStepping)
 	{
@@ -1060,9 +1050,6 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 	
 		if (index_vHashBuildByThreads + numHashesPerDatabaseFile_InCurrentBuild > numHashesPerDatabaseFile)
 		{
-			//cout << endl << " Building hashmap: Out of mem, go for save file during build: " << index_vHashBuildByThreads + numHashesPerDatabaseFile_InCurrentBuild << endl;
-			//cout << endl << " Before inter save (free mem)..: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
-			//cout << "multiThreading->runningThreadsBuildHashMap: " << multiThreading->runningThreadsBuildHashMap << endl;
 
 
 			while (multiThreading->runningThreadsBuildHashMap > 0)
@@ -1083,16 +1070,12 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 			// Save current hashmap and start building a new one
 
 			size_t timeConvert = time(NULL);
-			// Now we have a vector full oh struct HashPosID's;
-			//cout << endl << " Before Convert (free mem)..: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 			ConvertHashesFromThreadToHashmap(TBuildHashMapAnalysedSequences);
 			TBuildHashMapAnalysedSequences = 0;
 
-			//cout << endl << " After Convert (free mem)..: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 			size_t startTimeLoading = time(NULL);
 			string hashmapPath = SaveHashmapTableV3(Output_Path, SourceFileLocation, firstRefID_InCurrentHashMap, lastRefID_InCurrentHashMap);
-			//cout << endl << " After save (free mem)..: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 			retVal.push_back(hashmapPath);
 
@@ -1103,13 +1086,11 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 			presaveHashmapOccured = true;
 			multiThreading->TerminateFinishedThreads(true);
 
-			//cout << " numHashesPerDatabaseFile: " << numHashesPerDatabaseFile << endl;
 
 			vHashBuildByThreads->clear();
 			vHashBuildByThreads->shrink_to_fit();
 			vHashBuildByThreads->resize(numHashesPerDatabaseFile);
 			index_vHashBuildByThreads = 0;
-			//cout << endl << " After inter (free mem)..: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 		}
 
@@ -1257,10 +1238,7 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 	}
 
 	size_t timeConvert = time(NULL);
-	// Now we have a vector full oh struct HashPosID's;
-	//cout << endl << "Convert.. " << time(NULL) - timeConvert << endl;
 	ConvertHashesFromThreadToHashmap(index_vHashBuildByThreads);
-	//cout << endl << "Last Convert took:.. " << time(NULL) - timeConvert << endl;
 
 
 
@@ -1275,14 +1253,11 @@ vector<string> Hashmap::BuildHashmapTable(char* SourceFileLocation, size_t Refer
 
 
 
-	//cout << endl << "Building in total took:.. " << time(NULL) - startTimeThreadsTotal << endl;
 
 
 	if (!(multiNodePlatform->divideSequenceReadBetweenNodes && multiNodePlatform->Node_Total > 1))
 		if (Save_Hashmap_Database)
 		{
-			//cout << "firstRefID_InCurrentHashMap: " << firstRefID_InCurrentHashMap << endl;
-			//cout << "lastRefID_InCurrentHashMap: " << lastRefID_InCurrentHashMap << endl;
 			string hashmapPath = SaveHashmapTableV3(Output_Path, SourceFileLocation, firstRefID_InCurrentHashMap, lastRefID_InCurrentHashMap);
 			retVal.push_back(hashmapPath);
 		}
@@ -1306,53 +1281,6 @@ string Hashmap::GetHashmapFileName(char* HashmapFileLocation, size_t prefixID)
 
 // Save hashmap and reference information directly to storage.
 // Do not buffer, since large hashmap takes up twice the memory.
-//void Hashmap::SaveHashmapTable(string outPath)
-//{
-//	string hashmapFileName(outPath + (outPath[outPath.size() - 1] == '\\' || outPath[outPath.size() - 1] == '/' ? "" : "/") + logFileManager->GetLogFilePrefix() + GetHashmapFileName());
-//
-//	if ((files->file_exist(&hashmapFileName[0])))
-//		files->fileExistError(&hashmapFileName[0], "Could not save hashmap file. Destination file already exist.");
-//
-//
-//	display->DisplayTitle("Saving hashmap database:", false);
-//
-//
-//
-//
-//
-//	std::ofstream outFileHashmap;
-//	outFileHashmap.open(hashmapFileName, std::ios::out | ios::binary);
-//
-//
-//
-//	int32_t numHash = (referenceHashMap->size());
-//	size_t numRefSeq = sequences->referenceSequences.size();
-//
-//	outFileHashmap.write((char*)(&hashmapIndicatorMessage[0]), sizeof(char) * hashmapIndicatorMessage.length());
-//	outFileHashmap.write((char*)(&numHash), sizeof(int32_t));
-//	outFileHashmap.write((char*)(&hashmapVersion), sizeof(int32_t)); // Version
-//	outFileHashmap.write((char*)(&HASH_Supported_Bytes), sizeof(int32_t)); // Bits
-//	outFileHashmap.write((char*)(&*ConsiderThreshold), sizeof(int32_t)); // Threshold
-//
-//
-//
-//
-//
-//
-//
-//	HASH_STREAMPOS spOffsetPrediction = outFileHashmap.tellp();
-//
-//	spOffsetPrediction += (numHash * sizeof(HASH_t)); // TOC HASH
-//	spOffsetPrediction += (numHash * sizeof(HASH_STREAMPOS)); // TOC HASH_STREAMPOS to List of RefIDs
-//	spOffsetPrediction += sizeof(HASH_STREAMPOS); // TOC Sequences Size
-//	spOffsetPrediction += (numRefSeq * sizeof(HASH_STREAMPOS)); // TOC HASH_STREAMPOS to List of Reference sequences
-//	spOffsetPrediction += sizeof(HASH_STREAMPOS); // TOC Headers Size
-//	spOffsetPrediction += (numRefSeq * sizeof(HASH_STREAMPOS)); // TOC HASH_STREAMPOS to List of Reference headers
-//
-//
-//
-//	//spOffsetPrediction += sizeof(HASH_STREAMPOS); // Sequences position
-//
 //	/*
 //	..
 //	11 HASH 1
@@ -1404,132 +1332,6 @@ string Hashmap::GetHashmapFileName(char* HashmapFileLocation, size_t prefixID)
 //	57 Header 3 Char 2
 //
 //	*/
-//
-//
-//	///
-//	/// TOC HASHES + RefID and Position TOC
-//	///
-//	// Write Hashes + stream position of the actual reference IDs
-//
-//
-//
-//
-//	for (auto itr = referenceHashMap->begin(); itr != referenceHashMap->end(); ++itr)
-//	{
-//
-//
-//		if (spOffsetPrediction > Enum::HASH_STREAMPOS_MAX)
-//		{
-//			display->logWarningMessage << "Couldn't save hashmap file!" << endl;
-//			display->logWarningMessage << "File size to large. " << endl;
-//			display->logWarningMessage << "Please switch to 64 bit version." << endl;
-//			display->logWarningMessage << "spOffsetPrediction: " << spOffsetPrediction << endl;
-//			display->logWarningMessage << "Enum::HASH_STREAMPOS_MAX: " << Enum::HASH_STREAMPOS_MAX << endl;
-//			display->FlushWarning(true);
-//		}
-//		outFileHashmap.write((char*)(&itr->first), sizeof(HASH_t));
-//		outFileHashmap.write((char*)(&spOffsetPrediction), sizeof(HASH_STREAMPOS));
-//		//cout << spOffsetPrediction << endl;
-//		spOffsetPrediction += sizeof(int32_t); // number of reference ID's
-//		spOffsetPrediction += sizeof(SEQ_ID_t) * itr->second.size(); // the reference ID's 
-//		spOffsetPrediction += sizeof(SEQ_POS_t) * itr->second.size(); // the Positions
-//
-//
-//	}
-//
-//
-//
-//	///
-//	/// Reference sequences + header TOC
-//	/// 
-//
-//	// Write end of reference sequences TOC
-//	HASH_STREAMPOS spAfterToc = outFileHashmap.tellp();
-//	spAfterToc += numRefSeq * sizeof(HASH_STREAMPOS); // TOC sequences
-//	spAfterToc += 1 * sizeof(HASH_STREAMPOS); // for the spAfterToc write itself
-//	outFileHashmap.write((char*)(&spAfterToc), sizeof(HASH_STREAMPOS)); // Write the first position after the TOC, instead of the number of references. This due to 32 or 64 bit of size_t.
-//	for (auto itr = sequences->referenceSequences.begin(); itr != sequences->referenceSequences.end(); ++itr)
-//	{
-//		if (spOffsetPrediction > Enum::HASH_STREAMPOS_MAX)
-//		{
-//			display->logWarningMessage << "Couldn't save hashmap file!" << endl;
-//			display->logWarningMessage << "File size to large. " << endl;
-//			display->logWarningMessage << "Please switch to 64 bit version." << endl;
-//			display->FlushWarning(true);
-//		}
-//		outFileHashmap.write((char*)(&spOffsetPrediction), sizeof(HASH_STREAMPOS));
-//		spOffsetPrediction += sizeof(int32_t); // The number of chars of current sequence
-//		spOffsetPrediction += itr->size() * sizeof(char); // The chars of current sequence
-//
-//	}
-//
-//
-//
-//	// Write end of reference header TOC
-//	spAfterToc = outFileHashmap.tellp();
-//	spAfterToc += numRefSeq * sizeof(HASH_STREAMPOS); // TOC header
-//	spAfterToc += 1 * sizeof(HASH_STREAMPOS); // for the spAfterToc write itself
-//	outFileHashmap.write((char*)(&spAfterToc), sizeof(HASH_STREAMPOS)); // Write the first position after the TOC, instead of the number of references. This due to 32 or 64 bit of size_t.
-//	for (auto itr = sequences->referenceHeaders.begin(); itr != sequences->referenceHeaders.end(); ++itr)
-//	{
-//		if (spOffsetPrediction > Enum::HASH_STREAMPOS_MAX)
-//		{
-//			display->logWarningMessage << "Couldn't save hashmap file!" << endl;
-//			display->logWarningMessage << "File size to large. " << endl;
-//			display->logWarningMessage << "Please switch to 64 bit version." << endl;
-//			display->FlushWarning(true);
-//		}
-//		outFileHashmap.write((char*)(&spOffsetPrediction), sizeof(HASH_STREAMPOS));
-//		spOffsetPrediction += sizeof(int32_t); // The number of chars of current sequence
-//		spOffsetPrediction += itr->size() * sizeof(char); // The chars of current sequence
-//
-//	}
-//
-//
-//
-//	///
-//	// Write the real data
-//	///
-//
-//	// Write RefID's and positions
-//	auto itrPositions = referenceHashMapPositions->begin();
-//	for (auto itr = referenceHashMap->begin(); itr != referenceHashMap->end(); ++itr)
-//	{
-//		if (itrPositions != referenceHashMapPositions->begin())
-//			itrPositions++;
-//
-//		int32_t numSeconds = (itr->second.size());
-//		outFileHashmap.write((char*)(&numSeconds), sizeof(int32_t));
-//		outFileHashmap.write((char*)(&itr->second.at(0)), sizeof(SEQ_ID_t) * numSeconds); // RefID's
-//		outFileHashmap.write((char*)(&itrPositions->second.at(0)), sizeof(SEQ_POS_t) * numSeconds); // Positions
-//
-//
-//		//itrPositions++;
-//	}
-//
-//
-//
-//	// Write sequences
-//	for (auto itr = sequences->referenceSequences.begin(); itr != sequences->referenceSequences.end(); ++itr)
-//	{
-//		int32_t numItems = itr->size();
-//		outFileHashmap.write((char*)(&numItems), sizeof(int32_t));
-//		copy(itr->begin(), itr->end(), std::ostream_iterator<char>(outFileHashmap));
-//	}
-//
-//	// Write headers
-//	for (vector<char> writeItem : sequences->referenceHeaders)
-//	{
-//		int32_t numItems = writeItem.size();
-//		outFileHashmap.write((char*)(&numItems), sizeof(int32_t));
-//		copy(writeItem.begin(), writeItem.end(), ostream_iterator<char>(outFileHashmap));
-//	}
-//
-//
-//	outFileHashmap.close();
-//	display->DisplayValue("Done", true);
-//}
-//
 
 int countBits(size_t n)
 {
@@ -1557,7 +1359,6 @@ void transform_and_swap_async(vector<size_t>::iterator _First, vector<size_t>::i
 
 #include<numeric>
 
-//void SortAndCorrectPairVector(vector<pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>*> ToSort, size_t firstRefID)
 void SortAndCorrectPairVector(vector<vector<Hashmap::PosID>*> ToSort, size_t firstRefID)
 {
 	size_t index = 0;
@@ -1703,7 +1504,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	if (lastRefID_InCurrentHashMap < lastRefID_InCurrentHashMap)
 		exit(1); // todo; provide good error
 
-	//cout << endl << "Before start building.. Before save: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 	size_t startTimeLoading = time(NULL);
 	size_t startIntermediates = time(NULL);
@@ -1763,54 +1563,33 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 	vector<size_t> posIDSizes;
 	posIDSizes.reserve(vHashmap->size());
-	int percentFragment = 30; // 8;
+	int percentFragment = 30;
 	if (EnableFragmentedDatabase)
 	{
-		//cout << endl;
-		//cout << endl;
-		//cout << endl;
-		//cout << " EnableFragmentedDatabase Enabled.." << endl;
 		for (auto itr = vHashmap->begin(); itr != vHashmap->end(); ++itr)
 		{
 			// todo; remove this IF
-			//if (itr->PosIDs.size() > 700000)
-			//{
-			//	cout << "itr->PosIDs.size(): " << itr->PosIDs.size() << endl;
-			//	cout << "itr->hash: " << itr->hash << endl;
-			//}
 			posIDSizes.emplace_back(itr->PosIDs.size());
 			maxNumPosIDPerHash = max(maxNumPosIDPerHash, itr->PosIDs.size());
 		}
-		//cout << "posIDSizes.size(): " << posIDSizes.size() << endl;
-		//cout << "maxNumPosIDPerHash: " << maxNumPosIDPerHash << endl;
 
 
 
-		//thresholdNumPosIDPerHash = (maxNumPosIDPerHash / 100.0) * 10.0;
 		sort(posIDSizes.begin(), posIDSizes.end());
-		//auto posIDSizes_Last = unique(posIDSizes.begin(), posIDSizes.end());
-		//size_t numPosIDSizes_Unique = posIDSizes_Last - posIDSizes.begin();
 		size_t numPosIDSizes_Unique = posIDSizes.size();
-		//cout << "numPosIDSizes_Unique: " << numPosIDSizes_Unique << endl;
 
 
-		//cout << endl;
-		//cout << endl;
 
 		size_t fragmentID = (numPosIDSizes_Unique / 100.0) * percentFragment;
 		thresholdNumPosIDPerHash = posIDSizes[fragmentID];
 
-		//cout << "fragmentID: " << fragmentID << endl;
-		//cout << "thresholdNumPosIDPerHash: " << thresholdNumPosIDPerHash << endl;
 
 
 		thresholdNumPosIDPerHash = min((size_t)20, thresholdNumPosIDPerHash);
-		//cout << "thresholdNumPosIDPerHash: " << thresholdNumPosIDPerHash << endl;
 	}
 	vector<size_t>().swap(posIDSizes);
 
 
-	//size_t numHash = (referenceHashMapPaired->size());
 	size_t numHash = (vHashmap->size());
 
 	size_t maxNumReferenceIDsPerHash = 0;
@@ -1819,11 +1598,9 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	vector<SaveHashmapPreCalculates> vSaveHashmapPreCalculates;
 	future<void> future_Resize_vSaveHashmapPreCalculates = std::async(launch::async, vector_Resize_vSaveHashmapPreCalculates, &(vSaveHashmapPreCalculates), numHash);
 
-	//vSaveHashmapPreCalculates.resize(numHash);
 
 
 
-	//for (auto itr = referenceHashMapPaired->begin(); itr != referenceHashMapPaired->end(); ++itr)
 	vector<vector<Hashmap::HashPosIDGroup>::iterator>* vReferenceHashMapPaired_Iterators = new vector<vector<Hashmap::HashPosIDGroup>::iterator>(); //todo , delete this (...why?)
 	vReferenceHashMapPaired_Iterators->reserve(numHash);
 	for (auto itr = vHashmap->begin(); itr != vHashmap->end(); ++itr)
@@ -1833,7 +1610,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 				continue;
 		vReferenceHashMapPaired_Iterators->emplace_back(itr);
 		maxNumReferenceIDsPerHash = max(maxNumReferenceIDsPerHash, itr->PosIDs.size());
-		//maxNumReferenceIDsPerHash = max(maxNumReferenceIDsPerHash, itr->second.first.size());
 	}
 
 	if (EnableFragmentedDatabase)
@@ -1849,15 +1625,11 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-	//cout << endl << "\t\t start took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
 
 
 	std::ofstream outFileHashmap;
 
-	//const int buf_size = 204800;
-	//char buf[buf_size];
-	//outFileHashmap.rdbuf()->pubsetbuf(buf, buf_size);
 
 	outFileHashmap.open(hashmapFileName, std::ios::out | ios::binary);
 
@@ -1865,10 +1637,8 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		files->fileNotExistError(&hashmapFileName[0], "Could not create hashmap file.");
 
 
-	size_t numRefSeq = (lastRefID_InCurrentHashMap - firstRefID_InCurrentHashMap);// sequences->referenceSequences.size();
+	size_t numRefSeq = (lastRefID_InCurrentHashMap - firstRefID_InCurrentHashMap);
 	BYTE_CNT bytes_streampos = sizeof(HASH_STREAMPOS);
-	//BYTE_CNT bytes_sizeofstreaminfo = sizeof(size_t); // Used when Buffer Size is saved in MHM itself.
-	//uint8_t bytes_referenceIDs = ((countBits(numRefSeq) - 1) / 8) + 1;
 
 	outFileHashmap.write((char*)(&hashmapIndicatorMessage[0]), sizeof(char) * hashmapIndicatorMessage.length());
 	outFileHashmap.write((char*)(&numHash), sizeof(size_t));
@@ -1887,7 +1657,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 	spOffsetPrediction += (numHash * HASH_Supported_Bytes); // TOC HASH
 	spOffsetPrediction += (numHash * bytes_streampos); // TOC HASH_STREAMPOS to List of RefIDs
-	//spOffsetPrediction += (numHash * bytes_sizeofstreaminfo); // TOC Info total buffer size // Used when Buffer Size is saved in MHM itself.
 	spOffsetPrediction += bytes_streampos; // TOC Sequences Size
 	spOffsetPrediction += HASH_Supported_Bytes; // All reference sequences number
 	spOffsetPrediction += (numRefSeq * bytes_streampos); // TOC HASH_STREAMPOS to List of Reference sequences (RefID + RefPos)
@@ -1973,11 +1742,9 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-	//cout << "multisort.." << endl;
 
 	// Multithread sort the hashmap
 	vector<future<void>> futures;
-	//vector<pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>*> ToSort;
 	vector<vector<PosID>*> ToSort;
 	size_t numCores = (size_t)max((unsigned int)1, thread::hardware_concurrency());
 	int max_thread = numCores;
@@ -1985,8 +1752,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	ToSort.reserve(max_tosort);
 	futures.reserve(numHash / max_tosort);
 
-	//for (auto itr = referenceHashMapPaired->begin(); itr != referenceHashMapPaired->end(); ++itr)
-	//for (hashmap_positions::iterator itr : vReferenceHashMapPaired_Iterators)
 	for (vector<Hashmap::HashPosIDGroup>::iterator itr : *vReferenceHashMapPaired_Iterators)
 	{
 
@@ -1997,7 +1762,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		{
 			futures.push_back(std::async(launch::async, SortAndCorrectPairVector, ToSort, firstRefID_InCurrentHashMap));
 			vector<vector<PosID>*>().swap(ToSort);
-			//vector<pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>*>().swap(ToSort);
 			ToSort.reserve(max_tosort);
 		}
 	}
@@ -2007,25 +1771,18 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 	vector<future<void>>().swap(futures);
 	vector<vector<PosID>*>().swap(ToSort);
-	//vector<pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>*>().swap(ToSort);
 
 
-	//cout << endl << "\t\t multisort took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
 
 	// Write the hashes and location to the ID's + Positions
 
 	vector<pair<Hashmap::HashPosIDGroup*, SaveHashmapPreCalculates*>> ToPreCalculate;
-	/*
-		vector<SaveHashmapPreCalculates> vSaveHashmapPreCalculates;
-		vSaveHashmapPreCalculates.resize(numHash);*/
 	future_Resize_vSaveHashmapPreCalculates.wait();
 	size_t vSHPC_Cnt = 0;
 
 
 
-	//cout << endl << "\t\t Start prepare:.. " << vReferenceHashMapPaired_Iterators->size() << endl;
-	//cout << endl << "\t\t numHash:.. " << numHash << endl;
 	size_t i = 0;
 	while (true)
 	{
@@ -2050,11 +1807,8 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 			ToPreCalculate.reserve(sizeToPreCalculate);
 		}
 	}
-	//cout << "last futures.size: " << futures.size() << endl;
-	//cout << "last ToPreCalculate.size: " << ToPreCalculate.size() << endl;
 
 	futures.push_back(std::async(launch::async, GetSaveHashmapPreCalculates, ToPreCalculate));
-	//cout << "Now wait .size: " << ToPreCalculate.size() << endl;
 
 	Asynchronise::wait_for_futures(&futures);
 	vector<future<void>>().swap(futures);
@@ -2076,10 +1830,7 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-	//cout << endl << "\t\t prepare took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
-	//cout << "write hashes.." << endl;
-	//cout << "#hashes: " << numHash << endl;
 
 
 
@@ -2087,13 +1838,11 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	// Write Hashes + Streampos to ID's + POS
 	size_t byteBufferHash_Size = vReferenceHashMapPaired_Iterators->size();
 	byteBufferHash_Size = byteBufferHash_Size * (HASH_Supported_Bytes + bytes_streampos);
-	//byteBufferHash_Size = byteBufferHash_Size * (HASH_Supported_Bytes + bytes_streampos + bytes_sizeofstreaminfo); // Used when Buffer Size is saved in MHM itself.
 
 
 
 	byte* byteBufferHash = new byte[byteBufferHash_Size];
 	byte* byteBufferHashStart = byteBufferHash;
-	//streampos previous_RequiredBufferForRead = vSaveHashmapPreCalculates[0].spOffsetPrediction;
 	vSHPC_Cnt = 0;
 
 	for (vector<Hashmap::HashPosIDGroup>::iterator itr : *vReferenceHashMapPaired_Iterators)
@@ -2114,16 +1863,10 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		memcpy(byteBufferHash, &spOffsetPrediction, bytes_streampos);
 		byteBufferHash += bytes_streampos;
 
-		//previous_RequiredBufferForRead = vSHPC->spOffsetPrediction;
-
-		//memcpy(byteBufferHash, &previous_RequiredBufferForRead, bytes_sizeofstreaminfo); // Used when Buffer Size is saved in MHM itself.
-		//byteBufferHash += bytes_sizeofstreaminfo; // Used when Buffer Size is saved in MHM itself.
 
 
 
-		/*
-				outFileHashmap.write((char*)(&itr->hash), HASH_Supported_Bytes);
-				outFileHashmap.write((char*)(&spOffsetPrediction), bytes_streampos);*/
+
 		spOffsetPrediction += vSHPC->spOffsetPrediction;
 	}
 	outFileHashmap.write((char*)byteBufferHashStart, byteBufferHash_Size);
@@ -2133,7 +1876,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-	//cout << "write NCBI Tax" << endl;
 	// Write NCBI Tax
 	outFileHashmap.write((char*)(&numRefSeq), HASH_Supported_Bytes); // Write the number of references.
 	byteBufferHash_Size = numRefSeq * sizeof(int32_t);
@@ -2187,7 +1929,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 			display->FlushWarning(true);
 		}
 		outFileHashmap.write((char*)(&spOffsetPrediction_StartSequences), bytes_streampos);
-		//spOffsetPrediction_StartSequences += writeSequenceBitsSize; // The number of chars of current sequence
 		spOffsetPrediction_StartSequences += itr->size() * sizeof(char); // The chars of current sequence
 
 	}
@@ -2231,7 +1972,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 		// todo: memcpy the spOffsetPrediction_StartSequences first to a buffer and then directly write the buffer
 		outFileHashmap.write((char*)(&spOffsetPrediction_StartSequences), bytes_streampos);
-		//spOffsetPrediction_StartSequences += writeHeaderBitsSize; // The number of chars of current header
 		spOffsetPrediction_StartSequences += (*itr)->size() * sizeof(char); // The chars of current header
 
 	}
@@ -2243,7 +1983,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-	//cout << endl << "\t\t write meta took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
 
 
@@ -2254,45 +1993,36 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	///
 
 
-	//cout << "write ref seqs" << endl;
 	// Write sequences
 	for (auto itr = sequences->referenceSequences.begin() + firstRefID_InCurrentHashMap; itr != sequences->referenceSequences.begin() + lastRefID_InCurrentHashMap; ++itr)
 	{
 		size_t numItems = itr->size();
-		//outFileHashmap.write((char*)(&numItems), writeSequenceBitsSize);
 		// todo: buffer
 		outFileHashmap.write((char *)itr->data(), numItems);
 	}
 
-	//cout << "write ref head" << endl;
 
 	// Write headers
 	for (auto itr = sequences->referenceHeaders.begin() + firstRefID_InCurrentHashMap; itr != sequences->referenceHeaders.begin() + lastRefID_InCurrentHashMap; ++itr)
 	{
 		size_t numItems = (*itr)->size();
-		//outFileHashmap.write((char*)(&numItems), writeHeaderBitsSize);
 		// todo: buffer
 		outFileHashmap.write((char *)(*itr)->data(), (*itr)->size());
 	}
 
 
-	//cout << endl << "\t\t write sequences and headers took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
 
 
 
 
 	int cnt = 0;
-	//cout << "write positions" << endl;
 
 	size_t infoTime = startTimeLoading - (Display::ProgressLoading_ShowEvery_Second + 1);
 	// Write RefID's and positions
 	int previousProgressLength;
 
 
-	//for (auto itr = referenceHashMapPaired->begin(); itr != referenceHashMapPaired->end(); ++itr)
-	//for (auto itr = referenceHashMapPaired->begin(); itr != referenceHashMapPaired->end(); ++itr)
-	//for (hashmap_positions::iterator itr : vReferenceHashMapPaired_Iterators)
 
 
 	size_t byteBufferSize_Previous = 0;
@@ -2303,7 +2033,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	for (vector<Hashmap::HashPosIDGroup>::iterator itr : *vReferenceHashMapPaired_Iterators)
 	{
 
-		//display->ShowLoadingProgress(cnt, referenceHashMapPaired->size(), &previousProgressLength, startTimeLoading, &infoTime);
 
 		SaveHashmapPreCalculates* vSHPC = &vSaveHashmapPreCalculates[cnt];
 
@@ -2311,9 +2040,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 		cnt++;
 
-		//pair< vector<SEQ_ID_t>, vector<SEQ_POS_t>> vSeq_Pos = itr->second;
-		//vector<SEQ_ID_t>* vSeq = &itr->second.first;
-		//vector<SEQ_POS_t>* vPos = &itr->second.second;
 
 
 		vector<Hashmap::PosID>* cHashPosID = &itr->PosIDs;
@@ -2322,17 +2048,8 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 		transform(cHashPosID->begin(), cHashPosID->end(), cHashPosID->begin(), [&](Hashmap::PosID& item) { item.ID -= refIDMin; return item;	});
 
-		//Hashmap::PosID* ptr_cHashPosID = &cHashPosID->front();
-		//size_t cHashPosID_size = cHashPosID->size();
-		//for (size_t i = 0; i < cHashPosID_size; i++)
-		//{
-		//	ptr_cHashPosID->ID -= refIDMin;
-		//	ptr_cHashPosID++;
-		//}
 
 
-		//for (auto& element : *cHashPosID)
-		//	element.ID -= vSHPC->refIDMin;
 
 
 
@@ -2364,32 +2081,11 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		///
 		/// Precalculate repeations (so we can reserve byteBuffer)
 		///
-		//SEQ_POS_t prevPos = (*vPos)[0];
-		//SEQ_POS_t prevIPos = 0;
 		////vector<pair<SEQ_POS_t, SEQ_POS_t>> vRepeations_offsetPositions;
 		////vector<SEQ_POS_t> offsetPositions;
-		//size_t vPosSize = vPos->size();
 		size_t numRep = vSHPC->vRepeations_offsetPositions.size();
 
 
-		/*
-
-				vRepeations_offsetPositions.reserve(vPosSize);
-
-				for (SEQ_POS_t iPos = 1; iPos <= vPosSize; iPos++)
-				{
-					if (iPos == vPosSize || prevPos != (*vPos)[iPos])
-					{
-						numRep++;
-						vRepeations_offsetPositions.emplace_back(iPos - prevIPos, prevPos);
-
-						if (iPos == vPosSize)
-							break;
-
-						prevPos = (*vPos)[iPos];
-						prevIPos = iPos;
-					}
-				}*/
 
 
 
@@ -2435,10 +2131,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		byteBuffer += 1;
 
 		//// todo: could bring these 4 to 1 byte.. only need 2 bits for 32 bit sizes
-		//outFileHashmap.write((char*)(&bytes_currentRef_PosOffset), 1);
-		//outFileHashmap.write((char*)(&bytes_currentRefID), 1);
-		//outFileHashmap.write((char*)(&bytes_currentRefPOS), 1);
-		//outFileHashmap.write((char*)(&bytes_currentRef_NumSeconds), 1);
 
 
 
@@ -2450,9 +2142,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		byteBuffer += vSHPC->bytes_currentRef_NumSeconds;
 
 
-		//outFileHashmap.write((char*)(&refIDMin), bytes_currentRef_PosOffset); // offset
-		//outFileHashmap.write((char*)(&refPOSMin), bytes_currentRef_PosOffset);
-		//outFileHashmap.write((char*)(&numSeconds), bytes_currentRef_NumSeconds);
 
 
 
@@ -2468,12 +2157,9 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 
 
 
-		//memcpy(byteBuffer, &(*vSeq)[0], vSHPC->bytes_currentRefID * vSHPC->numSeconds); // RefID's
-		//byteBuffer += vSHPC->bytes_currentRefID* vSHPC->numSeconds;
 
 
 
-		//outFileHashmap.write((char*)(&vSeq[iRefID]), bytes_currentRefID); // RefID's
 
 
 		memcpy(byteBuffer, (&vSHPC->bytes_PosNumberRepeation), 1);
@@ -2481,8 +2167,6 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 		memcpy(byteBuffer, (&numRep), vSHPC->bytes_currentRefPOS);
 		byteBuffer += vSHPC->bytes_currentRefPOS;
 
-		//outFileHashmap.write((char*)(&bytes_PosNumberRepeation), 1);
-		//outFileHashmap.write((char*)(&numRep), bytes_currentRefPOS);
 
 
 		pair<SEQ_ID_t, SEQ_ID_t>* p = &vSHPC->vRepeations_offsetPositions.front();
@@ -2496,12 +2180,9 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 			byteBuffer += vSHPC->bytes_currentRefPOS;
 
 			p++;
-			//outFileHashmap.write((char*)(&vRepeations[iPos]), bytes_PosNumberRepeation);
-			//outFileHashmap.write((char*)(&offsetPositions[iPos]), bytes_currentRefPOS);
 
 		}
 
-		//cout << " Second mem bench: " << Analyser::GetMemMachineFreeB() << endl;
 
 
 		outFileHashmap.write((char*)byteBufferStart, byteBufferSize);
@@ -2516,15 +2197,10 @@ string Hashmap::SaveHashmapTableV3(string outPath, char* SourceFileLocation, siz
 	vSaveHashmapPreCalculates.clear();
 	vSaveHashmapPreCalculates.shrink_to_fit();
 
-	//cout << endl << "Before start building.. After save: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 
-	//cout << endl << "\t\t write pos took:.. " << time(NULL) - startIntermediates << endl;
-	//startIntermediates = time(NULL);
 	vector<Hashmap::HashPosIDGroup>().swap(*vHashmap);
-	//cout << endl << "\t\t empty vHashPosIDGroup took:.. " << time(NULL) - startIntermediates << endl;
 	startIntermediates = time(NULL);
-	//cout << endl << "Saving took:.. " << time(NULL) - startTimeLoading << endl;
 
 	outFileHashmap.close();
 	display->DisplayValue("Done", true);
@@ -2547,10 +2223,6 @@ template<typename T>
 size_t Hashmap::GetSizeOfUnorderedMap(unordered_map<HASH_t, vector<T>>* om)
 {
 	return Hashmap::referenceHashMap->size();
-	//if (Hashmap::referenceHashMap->max_load_factor() > 1.0)
-	//	return  Hashmap::referenceHashMap->bucket_count() * Hashmap::referenceHashMap->max_load_factor();
-	//else
-	//	return Hashmap::referenceHashMap->bucket_count();
 }
 
 bool FirstTimeTidyLoadingCache(true);
@@ -2575,30 +2247,21 @@ void Hashmap::TidyLazyLoadingCache(int percentageFreeMem, Sequences* sequences)
 	}
 
 
-	//cout << SizeWhenMemoryExceedLimit << " - " << GetSizeOfUnorderedMap(Hashmap::referenceHashMap) << endl;
 
 
 
 	// Get lock on all analysis
-	//cout << "Get Lock on all.." << endl;
-	//cout.flush();
 	int iNumberLocksRequired = multiThreading->mutexAnalysis.size();
 	int iNumberLocksReceived = 0;
-	//vector <bool> isLocked(iNumberLocksRequired, false);
 
 	while (iNumberLocksRequired != iNumberLocksReceived)
 		for (int i = 0; i < iNumberLocksRequired; i++)
 		{
-			//if (!isLocked[i])
-				//if (multiThreading->mutexAnalysis[i].try_lock())
 			if (!multiThreading->mutexAnalysis[i])
 			{
 				multiThreading->mutexAnalysis[i] = true;
 
 				iNumberLocksReceived++;
-				//isLocked[i] = true;
-				//cout << "Got " << i << endl;
-				//cout.flush();
 			}
 		}
 
@@ -2616,44 +2279,24 @@ void Hashmap::TidyLazyLoadingCache(int percentageFreeMem, Sequences* sequences)
 	}
 
 	// Since we use pointers to our data, wait until all gpu's are ready using the pointed-to-data
-	//int previousRunningThreads = 0;
-	//while (multiThreading->runningThreadsAnalysis > 0)
-	//{
-	//	if (previousRunningThreads != multiThreading->runningThreadsAnalysis)
-	//	{
-	//		cout << "multiThreading->runningThreadsAnalysis: " << multiThreading->runningThreadsAnalysis << endl;
-	//		multiThreading->SetGPUActive_AllStates(true);
-	//		multiThreading->TerminateFinishedThreads(false);
-	//		previousRunningThreads = multiThreading->runningThreadsAnalysis;
-	//	}
-	//	// Just give the CPU some rest..
-	//	multiThreading->SleepWaitForCPUThreads();
-	//}
 
 
 	//swap lijkt nu goed te werken; wellicht ook bij de CLEAR GPU/CPU gebruiken?
 		//toch lijkt het weer niet goed gefree-ed te worden??.. even de check binnen "tidy"uitzetten?
-	//exit(1);
 
 
 
 	time_t startTime = time(NULL);
 	size_t highestUsage = 0;
-	//for (int i = 0; i < Hashmap::LazyLoadingCacheCounter.size(); i++)
-	//	if (Hashmap::LazyLoadingCacheCounter[i] > highestUsage)
-	//		highestUsage = Hashmap::LazyLoadingCacheCounter[i];
 
 
 
-	//cout << "Tijd q: " << time(NULL) - startTime << endl;
 	startTime = time(NULL);
 
 
 
 
 	// Reset all reference headers and sequence data
-	//if (Hashmap::UseCacheForLazyHashmap)
-	//	memset(&LazyLoadingCacheCounter[0], 0, LazyLoadingCacheCounter.size() * sizeof LazyLoadingCacheCounter[0]);
 
 	for (auto rh : sequences->referenceHeaders)
 		delete rh;
@@ -2662,88 +2305,27 @@ void Hashmap::TidyLazyLoadingCache(int percentageFreeMem, Sequences* sequences)
 
 	// Reset hashmaps
 	Hashmap::ResetHashmapTable();
-	//unordered_map < HASH_t, pair<vector<SEQ_ID_t>, vector<SEQ_POS_t>>>().swap((*Hashmap::referenceHashMapPaired));
 
-	/*
-	unordered_map < HASH_t, vector<SEQ_ID_t>>().swap((*Hashmap::referenceHashMap));
-	unordered_map < HASH_t, vector<SEQ_POS_t>>().swap((*Hashmap::referenceHashMapPositions));*/
 
 
 	// Take up all the memory directly, so we know we will go out of memory before reaching SizeWhenMemoryExceedLimit due to other processes eating up more memory
 	Hashmap::referenceHashMapPaired->reserve(SizeWhenMemoryExceedLimit);
 
-	//Hashmap::referenceHashMap->reserve(SizeWhenMemoryExceedLimit);
-	//Hashmap::referenceHashMapPositions->reserve(SizeWhenMemoryExceedLimit);
-
-	//unordered_map < HASH_t, vector<SEQ_ID_t>>((*Hashmap::referenceHashMap).size()).swap((*Hashmap::referenceHashMap));
-	//unordered_map < HASH_t, vector<SEQ_POS_t>>((*Hashmap::referenceHashMapPositions).size()).swap((*Hashmap::referenceHashMapPositions));
 
 
-	//if (highestUsage > 0)
-	//{
-	//	size_t tidyBelow = (highestUsage / 100.0) *  Hashmap::Hashmap_LazyLoading_Cache_FreeMemory_Percentage_Tidy;
-	//	for (int i = 0; i < Hashmap::LazyLoadingCacheCounter.size(); i++)
-	//	{
-	//		if (Hashmap::LazyLoadingCacheCounter[i] != 0 && Hashmap::LazyLoadingCacheCounter[i] <= tidyBelow)
-	//		{
-	//			Hashmap::LazyLoadingCacheCounter[i] = 0;
-	//			sequences->referenceHeaders[i].clear();
-	//			sequences->referenceHeaders[i].shrink_to_fit();
-	//			sequences->referenceHeaders[i] = vector<char>();
-	//			vector<char>().swap(sequences->referenceHeaders[i]);
-	//			sequences->referenceSequences[i].clear();
-	//			sequences->referenceSequences[i].shrink_to_fit();
-	//			sequences->referenceSequences[i] = vector<char>();
-	//			vector<char>().swap(sequences->referenceSequences[i]);
-	//		}
-	//	}
-	//}
-	//sequences->referenceHeaders.shrink_to_fit();
-	//sequences->referenceSequences.shrink_to_fit();
-	//cout << "Tijd a: " << time(NULL) - startTime << endl;
-	//startTime = time(NULL);
+
 
 
 
 
 	//// Hashmap
-	//highestUsage = 0;
-	//for (auto& it : *Hashmap::referenceHashMap_UsageCount)
-	//	if (it.second > highestUsage)
-	//		highestUsage = it.second;
-	//cout << "Tijd b: " << time(NULL) - startTime << endl;
-	//startTime = time(NULL);
-	//if (highestUsage > 0)
-	//{
-	//	size_t tidyBelow = (highestUsage / 100.0) *  Hashmap::Hashmap_LazyLoading_Cache_FreeMemory_Percentage_Tidy;
-	//	for (auto& it : *Hashmap::referenceHashMap_UsageCount)
-	//	{
-	//		//if (it.second < tidyBelow)
-	//		//{
-	//		//	
-	//			/*(*Hashmap::referenceHashMap)[it.first].clear();
-	//			(*Hashmap::referenceHashMap)[it.first].shrink_to_fit();
-	//			Hashmap::referenceHashMap->erase(it.first);
 
 
-	//			(*Hashmap::referenceHashMapPositions)[it.first].clear();
-	//			(*Hashmap::referenceHashMapPositions)[it.first].shrink_to_fit();
-	//			Hashmap::referenceHashMapPositions->erase(it.first);*/
 
 
-	//		(*Hashmap::referenceHashMap_UsageCount)[it.first] = 0;
-	//		//}
-	//	}
-
-		//cout << "Tijd c: " << time(NULL) - startTime << endl;
-		//startTime = time(NULL);
-		//unordered_map<HASH_t, vector<SEQ_ID_t>>((*Hashmap::referenceHashMap)).swap((*Hashmap::referenceHashMap));
-		//unordered_map<HASH_t, vector<SEQ_POS_t>>((*Hashmap::referenceHashMapPositions)).swap((*Hashmap::referenceHashMapPositions));
 
 
-		//cout << "Tijd d : " << time(NULL) - startTime << endl;
-		//startTime = time(NULL);
-	//}
+
 
 
 	MultiThreading::mutHashmapCache.unlock();
@@ -2752,9 +2334,7 @@ void Hashmap::TidyLazyLoadingCache(int percentageFreeMem, Sequences* sequences)
 	// Release lock on all analysis
 	for (int i = 0; i < multiThreading->mutexAnalysis.size(); i++)
 		multiThreading->mutexAnalysis[i] = false;
-	//multiThreading->mutexAnalysis[i].unlock();
 
-	//cout << "Swap done" << endl;
 
 }
 
@@ -2771,17 +2351,11 @@ inline void freeMem(T& memObject)
 void* Hashmap::TBuildHashmapForReference(void* args)
 {
 
-	//cout << " Building hashmap: Inside new thread..starting.." << endl;
 
-	//cout << endl << "Mem buildhashmap before TBuildHashmapForReference: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 	//test 
-	//HASH_t steppingRef = 1;// (*ConsiderThreshold) / 4;
-	//const HASH_t hashSizeRef = 6; //*ConsiderThreshold - steppingRef + 0.5;
 
 	////test werkt
-	//HASH_t steppingRef = 1;// (*ConsiderThreshold) / 4;
-	//const HASH_t hashSizeRef = 13; //*ConsiderThreshold - steppingRef + 0.5;
 
 
 	// werkend
@@ -2798,10 +2372,6 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 
 
 	// Use random generator for building smaller hashmap databases
-	//random_device dev;
-	//mt19937 rng(dev());
-	//uniform_int_distribution<std::mt19937::result_type> generateRandom(0, 99); // distribution in range [1, 6]
-	//bool useRandomGenerator = argsBuildHashMap->Create_Hashmap_ProportionPercentage != 100;
 
 	HASH_t refCount = 0;
 
@@ -2810,24 +2380,13 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 
 	//
 	//
-	//#ifndef __Hash64__
-	//	HASH_t eNNN = CreateHash32(reinterpret_cast<unsigned char*>(&ignoreString), hashSizeRef);
-	//#else
-	//	HASH_t eNNN = CreateHash64(reinterpret_cast<unsigned char*>(&ignoreString), hashSizeRef);
-	//#endif	
-	//
 
 	HASH_t eNNN = CreateHash24(reinterpret_cast<unsigned char*>(&ignoreString[0]), hashSizeRef);
 
 	//// todo: remove this
-	//cout << " ignoreString: " << ignoreString << endl;
-	//cout << " eNNN: " << eNNN << endl;
 
 
-	//HASH_t eNNN = CreateHash32(reinterpret_cast<unsigned char*>(&ignoreString), hashSizeRef);
-	//HASH_t eNNN = CreateHash64(reinterpret_cast<unsigned char*>(&ignoreString), hashSizeRef);
 
-//HASH_t eNNN = pearsonHash24(reinterpret_cast<unsigned char*>(&ignoreString), hashSizeRef);
 
 	size_t bufSeqPosID_CurrentIndex = 0;
 
@@ -2842,15 +2401,7 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 		reserveSize += iStop;
 
 	}
-	//try
-	//{
 	bufSeqPosID.resize(reserveSize);
-	//}
-	//catch (...)
-	//{
-	//	cerr << "Out of memory.";
-	//	exit(1);
-	//}
 
 
 	// Building hashmap: Inside new thread.. ready allocating memory, allow next new thread to start (or save when out of mem)..
@@ -2872,12 +2423,6 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 		char* ptr_inRef = currentReference->data();
 		for (SEQ_POS_t i = 0; i < iStop; i += steppingRef)
 		{
-			//if (useRandomGenerator)
-			//{
-			//	uniform_int_distribution<std::mt19937::result_type> generateRandom(0, 99); // distribution in range [1, 6]
-			//	if (generateRandom(rng) >= argsBuildHashMap->Create_Hashmap_ProportionPercentage)
-			//		continue;
-			//}
 
 			Hashmap::HashPosID* cHashPosID = &bufSeqPosID[bufSeqPosID_CurrentIndex++];
 			cHashPosID->hash = CreateHash24(reinterpret_cast<unsigned char*>(ptr_inRef), hashSizeRef);
@@ -2901,14 +2446,11 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 
 	}
 
-	//sort(bufSeqPosID.begin(), bufSeqPosID.end(), [&](Hashmap::HashPosID i, Hashmap::HashPosID j) { return i.hash < j.hash; });
-	//mtSort_HashPosID(&bufSeqPosID.front(), bufSeqPosID.size(), 4);
 
 
 	multiThreading->mutHashMapEndResult.lock();
 
 	move(bufSeqPosID.begin(), bufSeqPosID.begin() + bufSeqPosID_CurrentIndex, vHashBuildByThreads->begin() + TBuildHashMapAnalysedSequences);
-	//move(bufSeqPosID.begin(), bufSeqPosID.begin() + bufSeqPosID_CurrentIndex, vHashBuildByThreads->begin() + argsBuildHashMap->Index_vHashBuildByThreads);
 
 
 	multiThreading->mutMainMultithreads.lock();
@@ -2937,7 +2479,6 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 	bufSeqPosID.clear();
 	bufSeqPosID.shrink_to_fit();
 
-	//TBuildHashMapAnalysedSequences += references->size();
 	multiThreading->runningThreadsAnalysing--;
 	multiThreading->threadsFinished.push_back(threadID);
 	multiThreading->runningThreadsBuildHashMap--;
@@ -2945,31 +2486,15 @@ void* Hashmap::TBuildHashmapForReference(void* args)
 
 	// Mem todo-perform-memcheck
 	// Clean up
-	//hashMap.clear();
-	//hashMapPositions.clear();
-	//hashMap.rehash(0);
-	//hashMapPositions.rehash(0);
 
-	//for (int i = 0; i < references.size();i++)
-	//{
-	//	references[i].clear();
-	//	references[i].shrink_to_fit();
-	//}
 
-	//references.clear();
-	//references.shrink_to_fit();
 
-	/*
-		hashMapPaired->clear();
-		hashMapPaired->rehash(0);*/
-		//delete hashMapPaired;
 
 
 	multiThreading->mutHashMap.unlock();
 	multiThreading->mutMainMultithreads.unlock(); // used for FinishThreads method
 
 
-	//cout << endl << "Mem buildhashmap after TBuildHashmapForReference: " << Analyser::GetMemFreePercentage() << "%" << endl << flush;
 
 
 	return NULL;
@@ -2982,48 +2507,9 @@ bool Hashmap::IsReferenceHashMapDatabase(char* Path)
 {
 
 
-	//#ifdef __LINUX__
-	//	bool isFile(false);
-	//
-	//	struct stat s;
-	//	int r = stat(Path, &s);
-	//	if (r == 0)
-	//	{
-	//		if (s.st_mode & S_IFDIR)
-	//		{
-	//			isFile = false;
-	//		}
-	//		else if (s.st_mode & S_IFREG)
-	//		{
-	//			isFile = true;
-	//		}
-	//		else
-	//		{
-	//			throw new invalid_argument("Couldn't detect if input path is a hashmap or not!");
-	//		}
-	//	}
-	//	else
-	//		throw new invalid_argument("Couldn't detect if input path is a hashmap or not!");
-	//
-	//
-	//	// A hashmap database is a folder, so if we find the path to be a file; consider it not being a hashmap database
-	//	return (!isFile);
-	//	//return (!files->file_exist(Path));
-	//
-	//#else
 	string fileExtention = Files::TryGetFileExtention(Path);
 	return fileExtention == ".mhm";
-	//if ((fileExtention == ".fasta")
-	//	|| (fileExtention == ".fastq")
-	//	|| (fileExtention == ".fq")
-	//	|| (fileExtention == ".fa")
-	//	|| (fileExtention == ".fsa")
-	//	|| (fileExtention == ".fqa")
-	//	|| (fileExtention == ".fna"))
-	//	return false;
-	//return true;
 
-	//#endif
 }
 
 
@@ -3055,21 +2541,6 @@ int Hashmap::GetHashmapID(size_t referenceID)
 }
 
 
-//const HASH_t MOD_ADLER = 65521;
-//HASH_t Hashmap::CreateHash(unsigned char *key, int len)
-//{
-//	HASH_t a = 1, b = 0;
-//	int index;
-//
-//	// Process each byte of the data in order
-//	for (index = 0; index < len; ++index)
-//	{
-//		a = (a + key[index]) % MOD_ADLER;
-//		b = (b + a) % MOD_ADLER;
-//	}
-//
-//	return (b << 16) | a;
-//}
 
 
 //https://gist.github.com/gregkrsak/9046561
@@ -3122,25 +2593,8 @@ uint16_t Hashmap::pearsonHash16(unsigned char* key, int len)
 	return result;
 
 
-	//uint16_t result = 0;
-	//unsigned char* start = key;
-	//uint8_t correctedFirstMessageByte = *start;
-	//for (int iteration = 0; iteration < 2; ++iteration)
-	//{
-	//	uint8_t iterationResult = pearsonHash(key, len, pearsonLookupTable);
-	//	result += (iterationResult << (iteration << 1));
-	//	*start += 1;
-	//	key = start;
-	//}
-	//*start = correctedFirstMessageByte;
-	//return result+1;
 }
 //
-//int Hashmap::pearsonHash_GetBitsPerHash()
-//{
-//	int b = 4;
-//	return ((b - 1) * 8) + (4);
-//}
 uint32_t Hashmap::pearsonHash24(unsigned char* key, int len)
 {
 	uint32_t result = 0;
@@ -3165,32 +2619,6 @@ uint32_t Hashmap::pearsonHash24(unsigned char* key, int len)
 
 }
 
-//uint32_t Hashmap::pearsonHash32(std::string message)
-//{
-//	uint32_t result = 0;
-//	uint8_t correctedFirstMessageByte = message.at(0);
-//	for (int iteration = 0; iteration < 4; ++iteration)
-//	{
-//		uint8_t iterationResult = pearsonHash(message, pearsonLookupTable);
-//		result += (iterationResult << (iteration << 2));
-//		message.at(0) += 1;
-//	}
-//	message.at(0) = correctedFirstMessageByte;
-//	return result;
-//}
-//uint64_t Hashmap::pearsonHash64(std::string message)
-//{
-//	uint64_t result = 0;
-//	uint8_t correctedFirstMessageByte = message.at(0);
-//	for (int iteration = 0; iteration < 8; ++iteration)
-//	{
-//		uint8_t iterationResult = pearsonHash(message, pearsonLookupTable);
-//		result += (iterationResult << (iteration << 3));
-//		message.at(0) += 1;
-//	}
-//	message.at(0) = correctedFirstMessageByte;
-//	return result;
-//}
 
 
 //https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
@@ -3227,9 +2655,7 @@ uint64_t Hashmap::CreateHash64(unsigned char* key, int len)
 
 //http://www.isthe.com/chongo/tech/comp/fnv/
 //To translate the hash to any other size (ie 24 bit, 56 bit, etc), right shift the top of the hash and xor with the bottom:
-// uint32_t hash24 = (hash32 >> 24) ^ (hash32 & 0xFFFFFF);
 /* NOTE: non-standard use of a larger hash */
-//#define MASK_24 (((uint64_t)1<<24)-1) /* i.e., (u_int64_t)0xffffff */
 uint32_t Hashmap::CreateHash24(unsigned char* key, int len)
 {
 	const size_t mask = pow(2, HashBits) - (size_t)1;
@@ -3241,17 +2667,10 @@ uint32_t Hashmap::CreateHash24(unsigned char* key, int len)
 	else
 	{
 		// 28 bit
-		//uint32_t hash;
 
-		//hash = Hashmap::CreateHash32(key, len);
-		//return (((hash >> 28) ^ hash) & 0xFFFFFFF);
 
 		// 24:
 
-		/*uint32_t hash;
-
-		hash = Hashmap::CreateHash32(key, len);
-		return (((hash >> 24) ^ hash) & 0xFFFFFF);*/
 
 		// 16 bit:
 
@@ -3265,9 +2684,7 @@ uint32_t Hashmap::CreateHash24(unsigned char* key, int len)
 
 //http://www.isthe.com/chongo/tech/comp/fnv/
 //To translate the hash to any other size (ie 24 bit, 56 bit, etc), right shift the top of the hash and xor with the bottom:
-// uint32_t hash24 = (hash32 >> 24) ^ (hash32 & 0xFFFFFF);
 /* NOTE: non-standard use of a larger hash */
-//#define MASK_24 (((uint64_t)1<<24)-1) /* i.e., (u_int64_t)0xffffff */
 uint32_t Hashmap::CreateHash16(unsigned char* key, int len)
 {
 	const size_t mask = pow(2, 16) - (size_t)1;
@@ -3313,18 +2730,12 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 		vector<char>* ptrQuerySeq = &(*sequences->inputSequences)[qID];
 
 		// Do not calculate this. Takes time and to reserve a little bit more than required is not a problem
-		//SEQ_POS_t iStop = ptrQuerySeq->size();
 		//// Make sure we don't overshoot with the threshold
-		//if (*ConsiderThreshold < iStop)
-		//	iStop -= *ConsiderThreshold;
 
 		numHashes += (ptrQuerySeq->size() / ptrSteppingQuery) + 1;
 	}
 
 
-	//std::cout << "get num Hashes took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
-	//cout.flush();
-	//begin = high_resolution_clock::now();
 
 
 	// Build hashes
@@ -3354,10 +2765,8 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 			size_t qID_Until = qID + queryPerThread;
 			if (qID_Until > numQ)
 				qID_Until = numQ;
-			//cout << qID << " " << qID_Until << " " << numQ << endl;
 			future_BuildHashesForQuery.emplace_back(std::async(launch::async, BuildHashesForQuery, ptrQuerySeq + qID, ptrQuerySeq + qID_Until, ptrISH, ptrSteppingQuery, hashSize, &queryHashes));
 
-			//BuildHashesForQuery(ptrQuerySeq + qID, ptrQuerySeq + qpt, ptrISH, ptrSteppingQuery, hashSize, &queryHashes);
 
 			ptrISH = ptrISH + queryPerThread;
 		}
@@ -3390,12 +2799,8 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 	}
 
 	Asynchronise::wait_for_futures(&future_BuildHashesForQuery);
-	//cout << endl << "\t\t BuildHashesForQuery took:.. " << time(NULL) - startGetRefSeqs << endl;
 
 
-	//std::cout << "get Hashes took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
-	//cout.flush();
-	//begin = high_resolution_clock::now();
 
 	sort(queryHashes.begin(), queryHashes.end());
 	vector<HASH_t>::iterator unqHashEnd = unique(queryHashes.begin(), queryHashes.end());
@@ -3403,9 +2808,6 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 
 
 
-	//std::cout << "get Hashes sorted took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
-	//cout.flush();
-	//begin = high_resolution_clock::now();
 
 	display->DisplayValue(to_string((100.0 / queryHashes.size()) * numUnique) + "% unique");
 
@@ -3419,12 +2821,6 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 		hashmap_streams* ptrreferenceHashMap_Lazy = (*Hashmap::referenceHashMap_Lazy)[iFileID];
 		hashmap_streams::const_iterator ptrLG_End = ptrreferenceHashMap_Lazy->end();
 
-		//size_t maxBufferSize = 0;
-		//for (auto &el : *ptrreferenceHashMap_Lazy)
-		//{
-		//	maxBufferSize = max(maxBufferSize, el.second.BufferSize);
-		//}
-		//size_t thresholdBufferSize = (maxBufferSize/ 100.0) * 40.0;
 
 
 		vector<HASH_t>::iterator unqHashCurrent = queryHashes.begin();
@@ -3435,7 +2831,6 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 			hashmap_streams::const_iterator found = ptrreferenceHashMap_Lazy->find(*unqHashCurrent);
 			if (found != ptrLG_End)
 			{
-				//if (found->second.BufferSize <= thresholdBufferSize)
 				ptrreferenceHashMap_Lazy_Buffer->insert(*found);
 			}
 		}
@@ -3444,9 +2839,6 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 		ptrreferenceHashMap_Lazy->clear();
 		delete ptrreferenceHashMap_Lazy;
 
-		//std::cout << "get Hashes for 1 file took: " << duration<double, std::ratio<1, 1>>(high_resolution_clock::now() - begin).count() << "\n";
-		//cout.flush();
-		//begin = high_resolution_clock::now();
 	}
 
 	vector<HASH_t>().swap(queryHashes);
@@ -3462,14 +2854,8 @@ void Hashmap::PrepareHashLookupBuffer(Sequences * sequences, Display* display)
 	}
 
 
-	//if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode >= Enum::Hashmap_MemoryUsageMode::High)
-	//{
-	//	display->DisplayTitle("Decompress hash buffer:");
 
-	//	DecrompressHashmapPositionData(display);
 
-	//	display->DisplayValue("Done.");
-	//}
 
 
 
@@ -3488,7 +2874,6 @@ void Hashmap::BuildHashesForQuery(vector<char> * ptrQuerySeq_from, vector<char> 
 		ptrQuerySeq++;
 
 	}
-	//cout << 1 << endl;
 
 	createdHashes.reserve(maxNumHashes);
 	ptrQuerySeq = ptrQuerySeq_from;
@@ -3501,13 +2886,7 @@ void Hashmap::BuildHashesForQuery(vector<char> * ptrQuerySeq_from, vector<char> 
 			iStop -= *ConsiderThreshold;
 
 		*ptrISH = new vector<HASH_t>();
-		//mBuildHashesForQuery.lock();
 
-		//cout << "(iStop / ptrSteppingQuery) + 1:  " << (iStop / ptrSteppingQuery) + 1 << endl;
-		//cout << "(ptrQuerySeq)->size(): " << (ptrQuerySeq)->size() << endl;
-		//cout << "ptrQuerySeq: " << ptrQuerySeq << endl;
-		//cout << "ptrQuerySeq_till: " << ptrQuerySeq_till << endl;
-		//mBuildHashesForQuery.unlock();
 		(*ptrISH)->reserve((iStop / ptrSteppingQuery) + 1);
 
 
@@ -3522,16 +2901,13 @@ void Hashmap::BuildHashesForQuery(vector<char> * ptrQuerySeq_from, vector<char> 
 		ptrISH++;
 		ptrQuerySeq++;
 	}
-	//cout << 2 << endl;
 
 
 	sort(createdHashes.begin(), createdHashes.end());
-	//cout << 3 << endl;
 
 	mBuildHashesForQuery.lock();
 	queryHashes->insert(queryHashes->end(), createdHashes.begin(), unique(createdHashes.begin(), createdHashes.end()));
 	mBuildHashesForQuery.unlock();
-	//cout << 4 << endl;
 
 }
 
@@ -3542,7 +2918,7 @@ void LoadHashlistFromDisk(size_t iFileID, char** buffer_total)
 
 
 	hashmap_streams* ptrreferenceHashMap_Lazy = (Hashmap::referenceHashMap_Lazy_Buffer_Used_For_Current_Analysis)[iFileID];
-	vector<pair< HASH_STREAMPOS, Enum::HASH_STREAMPOS_INFO*>> vMatchedHashStreamPos;// (elems->begin(), elems->end());
+	vector<pair< HASH_STREAMPOS, Enum::HASH_STREAMPOS_INFO*>> vMatchedHashStreamPos;
 	vMatchedHashStreamPos.reserve(ptrreferenceHashMap_Lazy->size());
 	for (auto& e : *ptrreferenceHashMap_Lazy)
 	{
@@ -3566,7 +2942,6 @@ void LoadHashlistFromDisk(size_t iFileID, char** buffer_total)
 	{
 		buffer_total_size += el.second->BufferSize;
 	}
-	//cout << "buffer_total_size: " << buffer_total_size << endl;
 	*buffer_total = new char[buffer_total_size];
 
 	for (auto& el : vMatchedHashStreamPos)
@@ -3617,7 +2992,6 @@ void Hashmap::DecrompressHashmapPositionData(Display * display)
 			size_t numIDs = 0; // Get number of reference ID's
 
 
-			//unordered_map<HASH_STREAMPOS, BufferHashmapToReadFromFile>::iterator found = ptrTestHashStreamPos->find(el.first);
 			const HASH_STREAMPOS gotoHashStreamPos = el.second.StreamPos;
 			const size_t HashStreamPos_BufferSize = el.second.BufferSize;
 
@@ -3627,10 +3001,7 @@ void Hashmap::DecrompressHashmapPositionData(Display * display)
 
 
 			char* buffer_all = (ptrhashStreampStartData + (gotoHashStreamPos - hashStreampOffset));
-			//byte* buffer_all = (byte*)el.first; // (ptrhashStreampStartData + (el.first - hashStreampOffset));
 			count++;
-			//buffer_total[iFileID]++;
-			//buffer_total[iFileID] += el.second.BufferSize;
 
 			memcpy(&bytes_currentRef_PosOffset, buffer_all, 1);
 			memcpy(&bytes_currentRefID, buffer_all + 1, 1);
@@ -3660,10 +3031,7 @@ void Hashmap::DecrompressHashmapPositionData(Display * display)
 			size_t numIDs_ListOffset = numIDs + listOffset;
 
 			// Reserve new or extended memory space
-			//if (el.second.DecompressedBuffer->vSeqIDs.size() > 0)
-			//	cout << el.second.DecompressedBuffer->vSeqIDs.size() << endl;
 			el.second.DecompressedBuffer->vSeqIDs.resize(numIDs_ListOffset, 0); // Since we can write ID's to the hashmap with less bits than sizeof(size_t), set all bits to 0 so we only set the bits to 1 which will be really read from file below (otherwise you might end up with bits to 1 at random places outside the bytes_currentRefID window)
-			//el.second.vPos.reserve(numIDs_ListOffset);
 
 			SEQ_ID_t raise = raise_StartValue; // Now we have the reference ID's, but if we have multiple hashmaps, we stack all reference in 1 list, so we need to add the offset per hashmap to the newly loaded reference ID's
 			raise += refIDMin; // raise due to the memory compression method used in saving the hashmap database
@@ -3677,13 +3045,10 @@ void Hashmap::DecrompressHashmapPositionData(Display * display)
 			for (size_t iRefID = 0; iRefID < numIDs; iRefID++)
 			{
 				memcpy(sit, buffer_all, bytes_currentRefID);
-				//memcpy(sit, buffer_data_3 + (iRefID *bytes_currentRefID), bytes_currentRefID);
 				buffer_all += bytes_currentRefID;
 				sit++;
 			}
 
-			//if (ptrVSIT->size() == 0)
-			//	cout << 1;
 
 			// Add raise, since we load all reference sequences in 1 big vector
 			for (auto i = ptrVSIT->begin(); i != ptrVSIT->end(); ++i)
@@ -3727,9 +3092,6 @@ void Hashmap::DecrompressHashmapPositionData(Display * display)
 
 				*ptroffsetPositions = *ptroffsetPositions + refPOSMin;
 				totalNumbers += *ptrNumRep;
-				/*
-								el.second.vPos.reserve(el.second.vPos.size() + *ptrNumRep);
-								el.second.vPos.insert(el.second.vPos.end(), *ptrNumRep, *ptroffsetPositions);*/
 
 				ptrNumRep++;
 				ptroffsetPositions++;

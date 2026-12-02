@@ -55,7 +55,6 @@ private:
 
 	static MultiThreading *multiThreading;
 
-	//bool taxonomyFileRead = false;
 	bool *MultiNodePlatform_CombineResult_AllNodes;
 	MultiNodePlatform *multiNodePlatform;
 	Files *files;
@@ -111,7 +110,6 @@ public:
 
 
 
-	//static void GetLazyContentForCuda(vector<vector<char>>* cache, vector<size_t>* cacheSizes, vector<size_t>* cacheCounter, vector<HASH_STREAMPOS>* streamposStart, size_t refID, char** dstSeq = nullptr, size_t* dstSize = nullptr, bool aSync = false);
 
 
 
@@ -127,9 +125,7 @@ public:
 	static void GetLazyContentWithCache(vector<vector<char>>* cache, vector<SEQ_ID_t>* cacheSizes, vector<size_t>* cacheCounter, vector<HASH_STREAMPOS>* streamposStart, SEQ_ID_t refID, vector<char>* retVal, bool aSync = false);
 	static void GetLazyContentWithCache(vector<vector<char>*>* cache, vector<SEQ_ID_t>* cacheSizes, vector<size_t>* cacheCounter, vector<HASH_STREAMPOS>* streamposStart, SEQ_ID_t refID, vector<char>* retVal, bool aSync = false);
 	static void GetLazyContent(vector<HASH_STREAMPOS>* streamposStart, vector<size_t>* reference_sizes, size_t refID, string* retVal, size_t Offset = 0, size_t Length = 0);
-	//static void GetLazyContent(vector<HASH_STREAMPOS>* streamposStart, vector<size_t>* reference_sizes, size_t refID, vector<char>* retVal, size_t Offset = 0, size_t Length = 0);
 	static void GetLazyContentASync(vector<HASH_STREAMPOS>* streamposStart, vector<SEQ_ID_t>* cacheSizes, size_t refID, vector<char>* retVal, size_t Offset = 0, size_t Length = 0);
-	//static size_t GetSizeOfItem(vector<vector<char>>* cache, vector<Enum::LazyData>* reference_Lazy, size_t itemID);
 
 	bool SortReferenceSequencesOnLoad = true;
 	bool SortQuerySequencesOnLoad = true;
@@ -194,7 +190,6 @@ public:
 	void AppendReverseComplements(vector<vector<char>> *sequences, vector<vector<char>*> *sequenceHeaders);
 
 
-	//~Sequences();
 	Sequences(Files *f, Display *d, MultiThreading *mt, MultiNodePlatform *mnp, bool *m);
 };
 

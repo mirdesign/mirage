@@ -167,7 +167,6 @@ void Hardware::TryAutoIncreaseBlocksize(int hardwareID, double AnalysisSpentTime
 		BlockSize_AutoIncrease_IncreasePercentage > BlockSize_AutoIncrease_MinimalPercentage)
 	{
 		int AddToBlockSize = ((float(BlockSize_Current[hardwareID]) / 100.0) * float(BlockSize_AutoIncrease_IncreasePercentage)) + 1.0;
-		//int AddToBlockSize = ((float(BlockSize_Current[hardwareID]) / 100.0) * float(BlockSize_AutoIncrease_IncreasePercentage + 100)) + 1.0;
 
 		// If this run was not faster, we are inside because we can stil lower the increase percentage size to its min level
 		// We do this so we can try to add more little pieces at the end and perhaps can come to a higher and faster blocksize
@@ -181,7 +180,6 @@ void Hardware::TryAutoIncreaseBlocksize(int hardwareID, double AnalysisSpentTime
 
 			// Recalculate with new BlockSize_AutoIncrease_IncreasePercentage value
 			AddToBlockSize = ((float(BlockSize_Current[hardwareID]) / 100.0) * float(BlockSize_AutoIncrease_IncreasePercentage)) + 1.0;
-			//AddToBlockSize = ((float(BlockSize_Current[hardwareID]) / 100.0) * float(BlockSize_AutoIncrease_IncreasePercentage + 100)) + 1.0;
 		}
 		else
 		{
@@ -202,8 +200,6 @@ void Hardware::TryAutoIncreaseBlocksize(int hardwareID, double AnalysisSpentTime
 			isAutoIncreaseBlocksizeReady();
 		}
 
-		//cout << "maxCPUThreads " << maxCPUThreads << endl;
-		//cout << "c" << BlockSize_Current[hardwareID] << endl;
 
 	}
 	else
@@ -414,11 +410,9 @@ void Hardware::Initialise(int maxCPUThreads)
 		}
 	}
 
-	//multiThreading->SetGPUActive_NumberOfGPUs(Type_Configuration.size());
 	multiThreading->SetGPUActive_NumberOfGPUs(GPUDevices.size());
 	multiThreading->mutexCUDARunning = vector<mutex>(GPUDevices.size());
 	multiThreading->mutexAnalysis = vector<bool>(Devices.size());
-	//multiThreading->mutexAnalysis = vector<mutex>(Devices.size());
 
 
 	for (int i = 0; i < AvailableHardware; i++)

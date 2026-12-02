@@ -103,8 +103,6 @@ void Configuration::ReadConfigurationFile(ifstream* infile, string customDelimit
 	string line;
 	int lineCount = 1;
 
-	//if (!silent)
-	//	cout << "Reading configuration file (" << configurationFilePath << ")... ";
 	while (!infile->eof())
 	{
 		getline(*infile, line);

@@ -7,7 +7,6 @@
 #include <map>
 
 #include <iostream>
-//#include<functional> // For greater
 #include "Enum.h"
 #include <unordered_map>
 

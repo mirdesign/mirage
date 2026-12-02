@@ -57,7 +57,6 @@ void MultiNodePlatform::HandleEndOfProgram() {
 			{
 				display->DisplayTitle("[" + to_string(Node_Current_Index) + "] All other nodes are ready, gather all other node data..", true);
 				SummarizeAllNodes();
-				//SummarizePercentageOfAllNodes();
 			}
 			else
 			{

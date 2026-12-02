@@ -159,7 +159,6 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 	}
 
 	DisplayTitleAndValue("Query file:", files->queryFilePath);
-	//logToScreen << "Output OTU Representives file:     " << logOTUExport.GetLogFilePath() << endl;
 	DisplayTitleAndValue("Log file:", logManager->GetLogFilePath());
 #ifdef __linux__
 	char hostname[1024];
@@ -471,7 +470,6 @@ void Display::ShowProgress_Advanced(size_t queriesAnalysedCurrentRun, size_t tot
 
 	}
 
-	//if (hardwareID != -1)
 
 	string sPercentageFreeMem = "";
 	sPercentageFreeMem += to_string(percentageFreeMem);
@@ -547,9 +545,7 @@ void Display::ShowProgress_OneLiner(size_t queriesAnalysedCurrentRun, size_t tot
 
 	stringstream progressBar;
 	string progressBlocks(percentage - 1, '=');
-	//string progressBlocks(percentage, 219);
 	string progressBlocks_EmptySpace(100 - percentage, ' ');
-	//string progressBlocks_EmptySpace(100 - percentage, '-');
 
 
 	progressBar << "[" << progressBlocks << progressBlocks_EmptySpace << "]";
@@ -569,10 +565,6 @@ void Display::ShowProgress_OneLiner(size_t queriesAnalysedCurrentRun, size_t tot
 	if (!timeProvided)
 	{
 		if (hardwareID != -1)
-			//{
-			//	sRemainingTime = "-";
-			//}
-			//else
 		{
 			sRemainingTime = "?";
 		}
@@ -618,7 +610,6 @@ void Display::ShowProgress_OneLiner(size_t queriesAnalysedCurrentRun, size_t tot
 			<< sRemainingTime;
 	}
 
-	//if (hardwareID != -1)
 
 
 	/// [Node:1] 1m 15s[******] 3422 / 60000 (x%)(-3h 43m 2s / 5h 12m 33s)
@@ -712,7 +703,7 @@ void Display::ShowProgress(size_t queriesAnalysedCurrentRun, size_t totalSequenc
 				fEstimatedSeconds = (double(totalSequencesToAnalyse - duplicateSequences) / timePerSequence) + spentSecondsInitialising;
 		}
 
-		double fRemainingSeconds = fEstimatedSeconds - spentSecondsAnalysing;// -spentSecondsInitialising;
+		double fRemainingSeconds = fEstimatedSeconds - spentSecondsAnalysing;
 
 		// Estimate time
 		estimateSeconds = fEstimatedSeconds;

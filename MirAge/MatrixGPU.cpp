@@ -13,7 +13,6 @@ using namespace std;
 #include "MatrixResult.h"
 #include <iostream>
 #include <fstream>
-//#include<functional> // For greater
 #if defined(__CUDA__)
 #include <cuda_profiler_api.h> 
 #include <cuda_runtime_api.h>
@@ -23,7 +22,6 @@ using namespace std;
 
 MatrixGPU::MatrixGPU(MultiThreading *m, Display *d)
 {
-	//throw new invalid_argument("This GPU code is currently out of sync with the host code");
 	multiThreading = m;
 	display = d;
 }
@@ -51,15 +49,12 @@ void MatrixGPU::InitialiseOpenCL(int platformID, int deviceID)
 	vector<cl::Device> all_devices;
 	cl::Platform default_platform = all_platforms[platformID];
 	default_platform.getDevices(CL_DEVICE_TYPE_GPU, &all_devices); // CL_DEVICE_TYPE_ALL
-																   //default_platform.getDevices(CL_DEVICE_TYPE_ALL, &all_devices); // CL_DEVICE_TYPE_ALL
 	if (all_devices.size() == 0) {
 		display->logWarningMessage << "Unable to initialise OpenCL." << endl;
 		display->logWarningMessage << "No GPU devices found. Check OpenCL installation!" << endl;
 		display->FlushWarning(true);
 	}
 
-	//for (int i = 0; i < all_devices.size(); i++)
-	//display->DisplayTitleAndValue("Initialize device:", default_platform.getInfo<CL_PLATFORM_NAME>() + " [" + all_devices[i].getInfo<CL_DEVICE_NAME>() + "]");
 
 	cl::Device default_device = all_devices[deviceID];
 
@@ -69,11 +64,6 @@ void MatrixGPU::InitialiseOpenCL(int platformID, int deviceID)
 
 
 	// Kernel Code 
-	//#ifdef __linux__
-	//	string OpenCLSourceFilePath =("MatrixGPU.cl");
-	//#else
-	//	string OpenCLSourceFilePath=("MatrixGPU.cl");
-	//#endif
 	string OpenCLSourceFilePath = ("MatrixGPU.cl");
 
 	ifstream OpenCLStream(OpenCLSourceFilePath);
@@ -91,7 +81,6 @@ void MatrixGPU::InitialiseOpenCL(int platformID, int deviceID)
 	program = cl::Program(context, sources);
 
 	string flags;
-	//flags = "-cl-fast-relaxed-math"; //  -Werror   -cl-unsafe-math-optimizations
 	flags = "-cl-opt-disable"; //  -Werror   -cl-unsafe-math-optimizations
 
 	cl_int buildResult = program.build({ default_device }, &flags[0]);
@@ -108,8 +97,6 @@ void MatrixGPU::InitialiseOpenCL(int platformID, int deviceID)
 		display->FlushWarning(true);
 	}
 
-	//cl::STRING_CLASS buildLog;
-	//program.getBuildInfo({ default_device }, CL_PROGRAM_BUILD_LOG, &buildLog);
 
 
 	queue = cl::CommandQueue(context, default_device); //create queue to which we will push commands for the device.
@@ -191,7 +178,6 @@ vector<GPUDevice> MatrixGPU::GetDevicesOpenCL()
 		platformName = (char*)malloc(platformNameSize);
 		clGetPlatformInfo(platforms[i], CL_PLATFORM_NAME, platformNameSize, platformName, NULL);
 
-		// for each device print critical attributes
 		for (int j = 0; j < deviceCount; j++) {
 
 
@@ -210,10 +196,8 @@ vector<GPUDevice> MatrixGPU::GetDevicesOpenCL()
 
 
 
-			//GetUniqueHardwareID(devices[j]);
 
 
-			//gd.GlobalSize = *globalSize;
 			gd.platformID = i;
 			gd.deviceID = j;
 			gd.Name.assign(platformName, sizeof(char) * platformNameSize - 1); // -1 to remove the \0
@@ -230,7 +214,6 @@ vector<GPUDevice> MatrixGPU::GetDevicesOpenCL()
 	}
 
 	free(platforms);
-	//delete &platformCount;
 
 	return retVal;
 }
@@ -247,15 +230,10 @@ vector<GPUDevice> MatrixGPU::GetDevices()
 #endif
 }
 //
-//size_t MatrixGPU::CUDAGetMaxBlockSize(int cudaDeviceID)
-//{
-//	return 1;
-//}
 
 
 
 //_GOOD_WORKING
-//#define show_debug
 //#define show_timings
 #include <unordered_set>
 #include <unordered_map>
@@ -269,32 +247,7 @@ vector<MatrixResult> MatrixGPU::OpenCLGetHighestScore(vector<vector<char>*> seqQ
 	return vector<MatrixResult>();
 #else
 
-	/*
-cout << "                                                        opencl  START " << cudaDeviceID << endl;
-cout << " queryReferenceCombinationRefPositions " << queryReferenceCombinationsRefPositions.size() << endl;
-cout << " queryReferenceCombinationQueryPositions " <<  queryReferenceCombinationsQueryPositions.size() << endl;
-cout << " queryReferenceCombination " << queryReferenceCombinations.size() << endl;
-cout << " QuerySequences " << seqQuery.size() << endl;
-*/
-//cout << endl;
-//for (int j = 0; j <  queryReferenceCombinationsRefPositions.size(); j++)
-//	for (int q = 0; q <  queryReferenceCombinationsRefPositions[j].size(); q++)
-//		for (int f = 0; f <  queryReferenceCombinationsRefPositions[j][q].size(); f++)
-//			cout << queryReferenceCombinationsRefPositions[j][q][f] << endl;
-//cout << endl;
-//for (int j = 0; j <  queryReferenceCombinationsQueryPositions.size(); j++)
-//	for (int q = 0; q <  queryReferenceCombinationsQueryPositions[j].size(); q++)
-//		for (int f = 0; f <  queryReferenceCombinationsQueryPositions[j][q].size(); f++)
-//			cout << queryReferenceCombinationsQueryPositions[j][q][f] << endl;
-//cout << endl;
-//for (int j = 0; j <  queryReferenceCombinations.size(); j++)
-//	for (int q = 0; q <  queryReferenceCombinations[j].size(); q++)
-//		cout << queryReferenceCombinations[j][q] << endl;
-//cout << endl;
 
-//for (int j = 0; j <  seqQuery.size(); j++)
-//	cout << seqQuery[j].size() << endl;
-//cout << endl;
 
 
 
@@ -324,13 +277,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 	// Get all selected reference ID's
 	for (SEQ_ID_t qID = 0; qID < queryReferenceCombinations.size(); qID++)
 	{
-		/*	cout << " @" << qID  << " " << string(seqQuery[qID].begin(), seqQuery[qID].end()) << endl;
-		cout << queryReferenceCombinations[qID].size() << endl;
-		for (int j = 0; j < queryReferenceCombinations[qID].size(); j++)
-		{
-		cout << queryReferenceCombinations[qID][j] << endl;
-		}
-		*/
 		vector<SEQ_ID_t> newReferenceIDs = vector<SEQ_ID_t>(); // To store the new reference ID's
 		vector<vector<SEQ_POS_t>> referenceHashRefPositions = vector<vector<SEQ_POS_t>>(); // To store the new reference ID's
 		vector<vector<SEQ_POS_t>> referenceHashQueryPositions = vector<vector<SEQ_POS_t>>(); // To store the new reference ID's
@@ -345,8 +291,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 			if (unRefIDs.insert(refID).second)
 			{
-				/*	for (int a = 0; a < queryReferenceCombinationsRefPositions[qID][rID].size();a++)
-				cout << sortedUsedOriginalReferenceIDs.size() << " : " << queryReferenceCombinationsRefPositions[qID][rID][a] << endl;*/
 
 
 				referenceTranslateTable.insert({ refID, sortedUsedOriginalReferenceIDs.size() });
@@ -355,9 +299,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 			}
 			else
 			{
-				/*for (int a = 0; a < queryReferenceCombinationsRefPositions[qID][rID].size();a++)
-				cout << referenceTranslateTable.find(refID)->second << " : " << queryReferenceCombinationsRefPositions[qID][rID][a] << endl;
-				*/
 
 				// We already found this original reference ID
 				// So look it up and get the new relative reference ID 
@@ -384,7 +325,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		relativeQueryReferenceCombinationsQueryPositions.push_back(move(referenceHashQueryPositions));
 	}
 
-	//cout << "unRefIDs: " << unRefIDs.size() << endl;
 
 
 	// Copy required refen
@@ -392,7 +332,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 	seqReferenceSelected.reserve(sortedUsedOriginalReferenceIDs.size());
 	for (SEQ_ID_t rID = 0; rID < sortedUsedOriginalReferenceIDs.size(); rID++)
 	{
-		//cout << sortedUsedOriginalReferenceIDs[rID] << endl;
 		if (Hashmap::Use_Experimental_LazyLoading)
 			seqReferenceSelected.push_back(Sequences::GetLazyContentWithCache(&sequences->referenceSequences, &Hashmap::LazyLoadingCacheCounter, &sequences->referenceHeadersHashStreamPos,sortedUsedOriginalReferenceIDs[rID]));
 		else
@@ -421,21 +360,19 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		// Build input seqs length list
 
 #ifdef __linux__
-		//cudaProfilerStart();
 #endif
 		SEQ_ID_t NumOfSequencesReferences = 0;
 		SEQ_POS_t  NumOfSequencesQuery = seqQuery.size();
 		SEQ_POS_t  seqLenAgainst = 0;
 
-		//NumOfSequencesReferences = seqReference.size();
 		NumOfSequencesReferences = unRefIDs.size();
 
 
 
 
 		// Against
-		SEQ_POS_t* seqLengthsAgainst = new SEQ_POS_t[NumOfSequencesReferences];//(size_t*)cemalloc(__LINE__, sizeof(size_t)*NumOfSequencesReferences);
-		SEQ_POS_t* SeqStartingPointsAgainst = new SEQ_POS_t[NumOfSequencesReferences];//(size_t*)cemalloc(__LINE__, sizeof(size_t)*NumOfSequencesReferences);
+		SEQ_POS_t* seqLengthsAgainst = new SEQ_POS_t[NumOfSequencesReferences];
+		SEQ_POS_t* SeqStartingPointsAgainst = new SEQ_POS_t[NumOfSequencesReferences];
 
 		// Against Seqs length
 		for (SEQ_ID_t i = 0; i < NumOfSequencesReferences; i++) {
@@ -456,7 +393,7 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 
 		// get all reference chars after each other
-		char* newReferenceChars = new char[seqLenAgainst + 1];//(char*)cemalloc(__LINE__, (sizeof(char)*seqLenAgainst) + 1);
+		char* newReferenceChars = new char[seqLenAgainst + 1];
 		newReferenceChars[seqLenAgainst] = '\0';
 		SEQ_ID_t refCnt = 0;
 		for (SEQ_ID_t i = 0; i < NumOfSequencesReferences; i++)
@@ -471,7 +408,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 				if (size != 0)
 				{
 					memcpy(newReferenceChars + refCnt, &seqReferenceSelected[i][0], size);
-					//for_each(newReferenceChars + refCnt, newReferenceChars + refCnt + size, [](char& in) { in = ::toupper(in); });// done in sequences during loading
 
 					refCnt += size;
 				}
@@ -489,8 +425,8 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 #endif
 		// COMBI //
 		SEQ_ID_t longestAgainstPerQuery = 0;
-		unsigned int* seqNumAgainstPerQuery = new unsigned int[NumOfSequencesQuery];//(size_t*)cemalloc(__LINE__, sizeof(size_t)*NumOfSequencesQuery);
-		SEQ_POS_t* seqPosAgainstPerQuery = new SEQ_POS_t[NumOfSequencesQuery];//(size_t*)cemalloc(__LINE__, sizeof(size_t)*NumOfSequencesQuery);
+		unsigned int* seqNumAgainstPerQuery = new unsigned int[NumOfSequencesQuery];
+		SEQ_POS_t* seqPosAgainstPerQuery = new SEQ_POS_t[NumOfSequencesQuery];
 		SEQ_POS_t seqPosAgainstPerQueryCNT = 0;
 
 		// Build list of reference IDs per query, so the kernel can easily lookup which reference it should read
@@ -507,11 +443,11 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 
 
-		SEQ_ID_t* referenceIDsPerQuery = new SEQ_ID_t[totalReferences];//(size_t*)cemalloc(__LINE__, sizeof(size_t) * totalReferences);
-		SEQ_POS_t* referenceHashPositionListsPerQuery = new SEQ_POS_t[totalReferences];//(size_t*)cemalloc(__LINE__, sizeof(size_t) * totalReferences);
-		SEQ_POS_t* referenceHashPositionListsSizesPerQuery = new SEQ_POS_t[totalReferences];//(size_t*)cemalloc(__LINE__, sizeof(size_t) * totalReferences);
-		SEQ_POS_t* referenceHashRefPositionsPerQuery = new SEQ_POS_t[totalReferenceHashPositions];//(size_t*)cemalloc(__LINE__, sizeof(size_t) * totalReferenceHashPositions);
-		SEQ_POS_t* referenceHashQueryPositionsPerQuery = new SEQ_POS_t[totalReferenceHashPositions];//(size_t*)cemalloc(__LINE__, sizeof(size_t) * totalReferenceHashPositions);
+		SEQ_ID_t* referenceIDsPerQuery = new SEQ_ID_t[totalReferences];
+		SEQ_POS_t* referenceHashPositionListsPerQuery = new SEQ_POS_t[totalReferences];
+		SEQ_POS_t* referenceHashPositionListsSizesPerQuery = new SEQ_POS_t[totalReferences];
+		SEQ_POS_t* referenceHashRefPositionsPerQuery = new SEQ_POS_t[totalReferenceHashPositions];
+		SEQ_POS_t* referenceHashQueryPositionsPerQuery = new SEQ_POS_t[totalReferenceHashPositions];
 		SEQ_ID_t referenceIDsPerQueryCnt = 0;
 		SEQ_POS_t referenceHashPositionListsPerQueryCnt = 0;
 		SEQ_POS_t referenceHashPositionsPerPerQueryCnt = 0;
@@ -544,7 +480,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 					for (SEQ_ID_t k = 0; k < relativeQueryReferenceCombinationsRefPositions[i][j].size(); k++)
 					{
 						*(referenceHashRefPositionsPerQuery + referenceHashPositionsPerPerQueryCnt) = relativeQueryReferenceCombinationsRefPositions[i][j][k];
-						//cout << "@" << relativeQueryReferenceCombinationsQueryPositions[i][j][k] << endl;
 						*(referenceHashQueryPositionsPerQuery + referenceHashPositionsPerPerQueryCnt) = relativeQueryReferenceCombinationsQueryPositions[i][j][k];
 						referenceHashPositionsPerPerQueryCnt++;
 					}
@@ -561,8 +496,8 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		begin_time_against = clock();
 #endif
 		// Query
-		SEQ_POS_t* seqLengthsQuery = new SEQ_POS_t[NumOfSequencesQuery];//(size_t*)cemalloc(__LINE__, (sizeof(size_t) * NumOfSequencesQuery));
-		SEQ_POS_t* SeqStartingPointsQuery = new SEQ_POS_t[NumOfSequencesQuery];//(size_t*)cemalloc(__LINE__, (sizeof(size_t) * NumOfSequencesQuery));
+		SEQ_POS_t* seqLengthsQuery = new SEQ_POS_t[NumOfSequencesQuery];
+		SEQ_POS_t* SeqStartingPointsQuery = new SEQ_POS_t[NumOfSequencesQuery];
 
 																		 // Query Seqs length
 		SEQ_POS_t seqLenQuery = 0;
@@ -583,14 +518,13 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 		}
 
-		//cout << " seqLenQuery: " << seqLenQuery << endl;
 
 #ifdef show_timings
 		mDebugTime = (float(clock() - begin_time_against) / (CLOCKS_PER_SEC / 1000));
 		printf("seqsQuery2 (%f sec) \n", mDebugTime / 1000);
 		begin_time_against = clock();
 #endif
-		char* charsQuery = new char[seqLenQuery + 1];//(char*)cemalloc(__LINE__, (sizeof(char)*seqLenQuery) + 1);
+		char* charsQuery = new char[seqLenQuery + 1];
 		charsQuery[seqLenQuery] = '\0';
 		SEQ_ID_t qryCnt = 0;
 		for (SEQ_ID_t i = 0; i < NumOfSequencesQuery; i++)
@@ -605,7 +539,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 				if (size != 0)
 				{
 					memcpy(charsQuery + qryCnt, &(*seqQuery[i])[0], size);
-					//for_each(charsQuery + qryCnt, charsQuery + qryCnt + size, [](char& in) { in = ::toupper(in); }); // done in sequences during loading
 					qryCnt += size;
 				}
 			}
@@ -620,7 +553,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		printf("seqsQuery3 (%f sec) \n", mDebugTime / 1000);
 		begin_time_against = clock();
 #endif
-		//int threadSize = __THREADSIZE;//240;//1024;//486;// 672;
 
 		SEQ_ID_t sizeHighest = 0;
 		bool cudaOptimisedKernelUsage(false); // cuda= true ,opencl = false
@@ -629,12 +561,10 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 			sizeHighest = NumOfSequencesQuery * ((NumOfSequencesReferences / threadSize) + 1) * threadSize;
 		else
 			sizeHighest = longestAgainstPerQuery * NumOfSequencesQuery;
-		//sizeHighest = NumOfSequencesReferences * NumOfSequencesQuery;
 
 	///
 	/// Write data to GPU memory
 	///
-	//cout << "Send data to GPU memory.." << endl;
 	// create buffers on the device
 
 		size_t totalSizeSend = 0;
@@ -778,12 +708,9 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		kernel_add.setArg(argCnt++, buffer_seqLenQuery);
 
 
-		//dim3 dimGrid(NumOfSequencesQuery, (longestAgainstPerQuery / threadSize) + 1);
-		//dim3 dimBlock(threadSize, 1);
 		multiThreading->SetGPUActive(true, cudaDeviceID);
 
 		queue.enqueueNDRangeKernel(kernel_add, cl::NullRange, cl::NDRange(NumOfSequencesQuery, longestAgainstPerQuery), cl::NullRange); // LATEST
-		//queue.enqueueNDRangeKernel(kernel_add, cl::NullRange, cl::NDRange(NumOfSequencesQuery, NumOfSequencesAgainst), cl::NullRange); // LATEST
 		int resultState = queue.finish();
 
 #ifdef show_timings
@@ -795,8 +722,8 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 		//Read data from GPU memory
 
-		float* RESULT_SCORES = new float[sizeHighest];//(float*)cemalloc(__LINE__, sizeof(float) * sizeHighest);
-		float* RESULT_PERCENTAGE_MATCHES = new float[sizeHighest];//(float*)cemalloc(__LINE__, sizeof(float) * sizeHighest);
+		float* RESULT_SCORES = new float[sizeHighest];
+		float* RESULT_PERCENTAGE_MATCHES = new float[sizeHighest];
 
 		multiThreading->SetGPUActive(false, cudaDeviceID);
 
@@ -825,15 +752,11 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 			begin_time_against = clock();
 #endif
 
-			//int cc = 0;
 			for (SEQ_ID_t qID = 0; qID < NumOfSequencesQuery; qID++)
 			{
 
-				//vector<size_t> refIDs;
 				float HighestScore = -1;
-				//float Highest = -1;
 				bool AgainstHitFound(false);
-				//size_t HighestAgainstID;
 				SEQ_ID_t iFrom;
 
 				SEQ_ID_t querySize = seqQuery[qID]->size();
@@ -850,19 +773,12 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 				SEQ_ID_t iTo = iFrom + longestAgainstPerQuery;
 
 
-				//if (cudaOptimisedKernelUsage)
-				//	iFrom = (qID * ((NumOfSequencesAgainst / threadSize) + 1) * threadSize);
-				//else
-				//	iFrom = qID * NumOfSequencesAgainst;
-				//int iTo = iFrom + NumOfSequencesAgainst;
 
 
 
 
 
 				unordered_map<float, MatrixResult::Results> scores;
-				//map<float, MatrixResult::Results, greater<float>> scores;
-				//map<float, vector<SEQ_ID_t>, greater<float>> scores;
 
 
 /*
@@ -878,9 +794,7 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 					float score = -3;
 					try {
 
-						score = (std::isnan(RESULT_SCORES[i]) ? -3 : RESULT_SCORES[i]);//((std::isnan(Crc[i]) || C[i] > Crc[i]) ? C[i] : Crc[i]);
-																							//float score = C[i];//((std::isnan(Crc[i]) || C[i] > Crc[i]) ? C[i] : Crc[i]);
-					   //cout << qID << ";" << i << ";" << score << ";" << relativeQueryReferenceCombinations[qID][i - iFrom] << ";" << relativeQueryReferenceCombinations[qID].size() << endl;
+						score = (std::isnan(RESULT_SCORES[i]) ? -3 : RESULT_SCORES[i]);
 
 
 					}
@@ -922,7 +836,7 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 
 
-						SEQ_ID_t referenceID = i - iFrom;//(cudaOptimisedKernelUsage ? i - iFrom : i);
+						SEQ_ID_t referenceID = i - iFrom;
 						referenceID = sortedUsedOriginalReferenceIDs[relativeQueryReferenceCombinations.at(qID)[referenceID]];
 						SEQ_POS_t referenceSize;
 						if (Hashmap::Use_Experimental_LazyLoading)
@@ -932,7 +846,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 						float relativeScore = MatrixResult::GetRelativeScore(querySize, referenceSize, score);
 
-						//cout << "[" << i << "-s " << score << " -rs " << relativeScore << " -qs " << querySize << " -rs " << referenceSize << "]" << endl;
 
 						auto scoreInsert = scores.insert({ relativeScore, MatrixResult::Results{ vector<SEQ_ID_t>({ (SEQ_ID_t)referenceID }), vector<float>({ percentageMatch }) } }); // Try to insert, if it fails; we know it's already in memory and get the location as return value
 						if (!scoreInsert.second)
@@ -942,9 +855,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 						}
 
 
-						//auto scoreInsert = scores.insert({ relativeScore,  vector<SEQ_ID_t>({ (SEQ_ID_t) referenceID }) }); // Try to insert, if it fails; we know it's already in memory and get the location as return value
-						//if (!scoreInsert.second)
-						//	scoreInsert.first->second.push_back((SEQ_ID_t)referenceID);
 
 						AgainstHitFound = true;
 
@@ -952,30 +862,14 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 							HighestScore = relativeScore;
 
 
-						//if (score > Highest)
-						//{
-						//	refIDs.clear();
-						//	refIDs.shrink_to_fit();
-						//	Highest = score;
-						//	HighestAgainstID = sortedUsedOriginalReferenceIDs[relativeQueryReferenceCombinations.at(qID)[referenceID]];
-						//	refIDs.push_back(sortedUsedOriginalReferenceIDs[relativeQueryReferenceCombinations.at(qID)[referenceID]]);
-						//	AgainstHitFound = true;
 
-						//}
-						//else if (score == Highest)
-						//	refIDs.push_back(sortedUsedOriginalReferenceIDs[relativeQueryReferenceCombinations.at(qID)[referenceID]]);
-						//}
 					}
 
 				}
 
 				if (AgainstHitFound) {
-					MatrixResult mr(qID, HighestScore, scores);//, &(*seqQuery)[qID], seqReference);
+					MatrixResult mr(qID, HighestScore, scores);
 
-															   //MatrixResult mr(qID, HighestScore, scores, &seqQuery[qID], &seqReference);
-															   //MatrixResult mr(scores, &seqQuery[qID], &seqReference[HighestAgainstID]);
-															   //mr.QueryID = qID;
-															   //mr.ReferenceIDs.insert(mr.ReferenceIDs.begin(), refIDs.begin(), refIDs.end());
 
 					retVal.push_back(mr);
 				}
@@ -990,7 +884,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 
 		// clean up
 		sortedUsedOriginalReferenceIDs.clear();
-		//unRefIDs.clear();
 		referenceTranslateTable.clear();
 		relativeQueryReferenceCombinations.clear();
 		relativeQueryReferenceCombinationsRefPositions.clear();
@@ -1000,70 +893,16 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 		relativeQueryReferenceCombinationsRefPositions.shrink_to_fit();
 		relativeQueryReferenceCombinationsQueryPositions.shrink_to_fit();
 
-		//free(C);
 		delete[] RESULT_SCORES;
 		delete[] RESULT_PERCENTAGE_MATCHES;
 
-		//cudaFree(charsQuery_Cuda); //char* seqQuerys
-		//cudaFree(charsAgainst_Cuda);  //char* seqAgainst
-		//cudaFree(seqLengthsQuery_Cuda); //int* seqLengthQuery
-		//cudaFree(seqLengthsAgainst_Cuda); //int* seqLengthsAgainst
-		//cudaFree(SeqStartingPointsAgainst_Cuda); //int* seqStartingPointsAgainst
-		//cudaFree(SeqStartingPointsQuery_Cuda); //int* seqStartingPointsQuerys
-		//cudaFree(NumOfSequencesAgainst_Cuda);  //int* numAgainst
-		//cudaFree(Scores_Cuda); //float* Scores
-		//cudaFree(seqLenQuery_Cuda);
-		//cudaFree(ConsiderThreshold_Cuda);
 		////cudaFree(rowHitSizePerBlock_Cuda);
 		////cudaFree(queryReferenceCombinationsFlat_Cuda);
-		//cudaFree(seqNumAgainstPerQuery_Cuda);
-		//cudaFree(seqPosAgainstPerQuery_Cuda);
-		//cudaFree(referenceIDsPerQuery_Cuda);
-		//cudaFree(referenceHashPositionListsPerQuery_Cuda);
-		//cudaFree(referenceHashPositionListsSizesPerQuery_Cuda);
-		//cudaFree(referenceHashRefPositionsPerQuery_Cuda);
-		//cudaFree(referenceHashQueryPositionsPerQuery_Cuda);
-		//cudaFree(rowHit_Cuda);
-
-		//cout << cc << endl;
-		//
-		//		cudaFree(charsQuery_Cuda);
-		//		cudaFree(charsAgainst_Cuda);
-		//		cudaFree(seqLengthsQuery_Cuda);
-		//		cudaFree(seqLengthsAgainst_Cuda);
-		//		cudaFree(SeqStartingPointsAgainst_Cuda);
-		//		cudaFree(SeqStartingPointsQuery_Cuda);
-		//		cudaFree(NumOfSequencesAgainst_Cuda);
-		//		cudaFree(Scores_Cuda);
-		//		cudaFree(seqLenQuery_Cuda);
-		//		cudaFree(ConsiderThreshold_Cuda);
-		//		cudaFree(rowHit_Cuda);
-		//		cudaFree(rowHitSizePerBlock_Cuda);
-		//		//cudaFree(queryReferenceCombinationsFlat_Cuda);
-		//
-		//
-		//
-		//		cout << "cude freeed";
-		//		cout.flush();
-		//#ifdef __linux__
-		//		//cudaDeviceReset();
-		//#endif
-		//		delete charsAgainst_tmp;
-		//		delete seqLengthsAgainst;
-		//		delete SeqStartingPointsAgainst;
-		//		delete seqLengthsQuery;
-		//		delete SeqStartingPointsQuery;
-		//		delete charsQuery;
-		//		delete[] C;
 
 
 
-		/*
-		cout << "cude freeed";
-		cout.flush();*/
+
 #ifdef __CUDA__
-		//cudaDeviceReset();
-		//cudaThreadExit();
 #endif
 #ifdef show_timings
 		mDebugTime = (float(clock() - begin_time_against) / (CLOCKS_PER_SEC / 1000));
@@ -1088,7 +927,6 @@ cout << " QuerySequences " << seqQuery.size() << endl;
 #endif
 		throw ex;
 	}
-	//cout << "                                                        cudaDeviceID  END " << cudaDeviceID << endl;
 
 
 	return retVal;

@@ -29,7 +29,6 @@ private:
 
 	bool ConfigurationFileRead = false;
 	unordered_map<std::string, vector<std::string>>* Configuration_Settings;
-	//vector<string> Configuration_Value;
 	const string __CONFIGURATION_FILE_DELIMITER_NAME = ":";
 	const string __CONFIGURATION_FILE_DELIMITER_COMMENT = "#";
 	const string __CONFIGURATION_FILE_DELIMITER_VALUE = ";";

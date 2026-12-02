@@ -25,7 +25,7 @@ float MatrixResult::GetRelativeScore(float querySize, float referenceSize, float
 	
 	score += 1; // To overcome 'Log(1) = 0' and Log(<1) = -x'
 
-	return log(score) / log(scoreMax);// ((100.0 / log(scoreMax)) * log(score)) / 100.0;
+	return log(score) / log(scoreMax);
 }
 
 MatrixResult::~MatrixResult()
