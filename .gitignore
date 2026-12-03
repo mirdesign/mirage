@@ -362,7 +362,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /MirAge/RCa15812
-/.gitattributes
 /.gitignore
 /MirDesign.MirAge.slnx
 /MirAge/MirAge.vcxproj

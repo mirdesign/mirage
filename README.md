@@ -17,6 +17,13 @@ Compile
 
     sh compile.sh
 
+Test
+
+    sh test/validate.sh
+
+>Runs mirage.out on the sample data and compares the output byte-for-byte with the reference in `test/expected`.  
+>Run this after every code change: the output must stay identical.
+
 About 
 >Version: 0.10  
 >Created by: Maarten Pater (January 2015-2025)  
