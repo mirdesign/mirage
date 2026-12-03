@@ -294,8 +294,8 @@ void Hashmap::ReadHashmapFile_Future(size_t startTime, vector<string> FileLocati
 		*sizeLoaded -= spStart;
 
 
-		// Load complete positioning data into memory
-		if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode == Enum::Hashmap_MemoryUsageMode::Extreme)
+		// Load complete positioning data into memory (the analysis uses it for High and Extreme)
+		if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode >= Enum::Hashmap_MemoryUsageMode::High)
 		{
 			size_t byte_size = spEnd - First_PosData_HashStreamPos;
 			infile.seekg(First_PosData_HashStreamPos);
@@ -541,10 +541,11 @@ void Hashmap::LoadHashMapFromHashmapDB(ifstream* infile, vector<int32_t>* NCBITa
 		// Walk to next part of the buffer
 		bufferedPairsPrev = bufferedPairs;
 		bufferedPairs++;
-
-		if (i == loaded_Hashes - 1)
-			bufferedPairs->second.BufferSize = ((HASH_STREAMPOS)spEnd) - bufferedPairs->second.StreamPos;
 	}
+
+	// Calculate buffersize of the last loaded hash: its data runs until the end of the position data
+	if (bufferedPairs != bufferedPairsStart)
+		bufferedPairsPrev->second.BufferSize = ((HASH_STREAMPOS)spEnd) - bufferedPairsPrev->second.StreamPos;
 
 
 	delete[] bufferStart;

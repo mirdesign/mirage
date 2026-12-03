@@ -2828,6 +2828,10 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 			size_t start = i * numOf_ToLoad_perThread;
 			size_t end = (i * numOf_ToLoad_perThread) + numOf_ToLoad_perThread - 1;
 
+			// Fewer items to load than threads: nothing left for this and the following threads
+			if (start >= toLoad->size())
+				break;
+
 			if (i == numOfThreads - 1)
 				_futures.push_back(std::async(launch::async, TPreloadReferences_LoadFromDisk_LocalBuffer, ptrBeginToLoad + start, ptrEndToLoad));
 			else
