@@ -128,12 +128,12 @@ void CalculateScore(vector<char>* query, vector<Enum::HeadTailSequence>* HeadTai
 				{
 					SEQ_POS_t refSeqBuffer_StartPos = sequences->referenceHashStreamPos[referenceID] - Hashmap::referenceSequences_First_HashStreamPos[HashmapID];
 					headSize = min((size_t)threshold, (size_t)ptrcombiStartPositions->Reference);
-					head = &sequences->referenceSequences_Buffer[HashmapID][refSeqBuffer_StartPos + ptrcombiStartPositions->Reference];
+					head = &sequences->referenceSequences_Buffer[HashmapID][refSeqBuffer_StartPos + ptrcombiStartPositions->Reference - headSize]; // Start of the head region
 				}
 				else
 				{
 					headSize = htl->Head_Size;
-					head = &htl->Head[index];
+					head = htl->Head; // Start of the head region
 				}
 
 
@@ -141,6 +141,7 @@ void CalculateScore(vector<char>* query, vector<Enum::HeadTailSequence>* HeadTai
 
 				if (headSize > 0)
 				{
+					head += index; // Last char of the head region: the reference position just before the hash region, same diagonal as row
 					qr = &(*query)[row];
 
 					// Walk out the head
