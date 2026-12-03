@@ -996,11 +996,11 @@ vector<MatrixResult> CUDAGetHighestScore(vector<vector<char>*> seqQuery, Sequenc
 						size_t refID = (*ptrRQRCRID)[j];
 
 						*(referenceCharsPerHash_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].SequenceLength;
-						*(referenceCharsPerHash_Head_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Head.size();
-						*(referenceCharsPerHash_Tail_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Tail.size();
+						*(referenceCharsPerHash_Head_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Head_Size;
+						*(referenceCharsPerHash_Tail_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Tail_Size;
 
-						memcpy(referenceCharsPerHash_Head + referenceCharsPositionCnt, &(*(*ptrRHTS)[j])[k].Head[0], (*(*ptrRHTS)[j])[k].Head.size()); // todo: compress and only store correct size
-						memcpy(referenceCharsPerHash_Tail + referenceCharsPositionCnt, &(*(*ptrRHTS)[j])[k].Tail[0], (*(*ptrRHTS)[j])[k].Tail.size()); // todo: compress and only store correct size
+						memcpy(referenceCharsPerHash_Head + referenceCharsPositionCnt, (*(*ptrRHTS)[j])[k].Head, (*(*ptrRHTS)[j])[k].Head_Size); // todo: compress and only store correct size
+						memcpy(referenceCharsPerHash_Tail + referenceCharsPositionCnt, (*(*ptrRHTS)[j])[k].Tail, (*(*ptrRHTS)[j])[k].Tail_Size); // todo: compress and only store correct size
 
 						referenceHashPositionsPerPerQueryCnt++;
 						referenceCharsPositionCnt += ConsiderThreshold;
@@ -1123,7 +1123,7 @@ vector<MatrixResult> CUDAGetHighestScore(vector<vector<char>*> seqQuery, Sequenc
 			if (false && useFuturesForReferenceLoading)
 			{
 				Asynchronise::wait_for_futures_on_full_vector(&futuresCharsQueryCuda, 400);
-				futuresCharsQueryCuda.push_back(std::async(launch::async, cudaMemcpyAsync, charsQuery_Cuda + qryCnt, ptrSeqQuery->data(), size, cudaMemcpyHostToDevice, stream1));
+				futuresCharsQueryCuda.push_back(std::async(launch::async, static_cast<cudaError_t(*)(void*, const void*, size_t, cudaMemcpyKind, cudaStream_t)>(cudaMemcpyAsync), charsQuery_Cuda + qryCnt, ptrSeqQuery->data(), size, cudaMemcpyHostToDevice, stream1));
 			}
 			else
 			{
@@ -1483,7 +1483,7 @@ vector<MatrixResult> CUDAGetHighestScore(vector<vector<char>*> seqQuery, Sequenc
 			}
 
 			if (AgainstHitFound) {
-				retVal.emplace_back(qID, HighestScore, &scores);
+				retVal.emplace_back(qID, HighestScore, std::move(scores));
 			}
 
 			vector<MatrixResult::ResultsScores>().swap(scores);
