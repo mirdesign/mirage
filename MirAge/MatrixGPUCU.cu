@@ -275,7 +275,7 @@ void  GetHighestMatrixScore(char* __restrict__ seqQuerys,
 
 					if (row == 0 || cntReferencePos == 0 || index == 0)
 					{
-						numMatchedReverse += rowReverse - 1;
+						numMatchedReverse += rowReverse;
 						break;
 					}
 
@@ -1118,7 +1118,6 @@ vector<MatrixResult> CUDAGetHighestScore(vector<vector<char>*> seqQuery, Sequenc
 			vector<char>* ptrSeqQuery = seqQuery[i + queriesToAnalyse_Offset];
 			size_t size = ptrSeqQuery->size();
 
-			/*future hier maakt het veel trager..mara terug gaan naar de niet - future ?*/
 
 			if (false && useFuturesForReferenceLoading)
 			{

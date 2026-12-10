@@ -50,7 +50,6 @@ public:
 	LogToScreen logWarningMessage;
 
 	void DisplayNewLine();
-	void DisplayFlush();
 	void DisplayTitle(string Title, bool AddNewLine = false);
 	void DisplayValue(string Value, bool AddNewLine = false);
 	void DisplayValue(char Value, bool AddNewLine = false);
@@ -74,7 +73,6 @@ public:
 
 
 	double GetEstimatedSeconds(size_t startTime, size_t totalSize, size_t currentSize);
-	string GetEstimatedTimeMessage(size_t startTime, size_t totalSize, size_t currentSize);
 	string GetTimeMessage(size_t elapsedTime);
 	string GetReadyInTimeMessage(size_t startTime, size_t totalSize, size_t currentSize);
 

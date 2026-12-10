@@ -70,7 +70,6 @@ public:
 	bool Output_HighestScoredResultsOnly = true;
 
 	static void PreloadReferences_HeadTail_Prereserve_Mem(vector<SEQ_ID_t>* R, vector<Enum::LazyData>* lazyData, vector<SEQ_ID_t>* lazyDataSizes, vector<vector<Enum::Position>>* combiPosition, vector<vector<Enum::Position>>* combiPosition_Last, vector<vector<Enum::HeadTailSequence>>* dest, vector<HASH_STREAMPOS>* refStreamPos, size_t considerThreshold, size_t* ReferenceSequences_HeadTail_Buffer_Size, mutex* mutex_ReferenceSequences_HeadTail_Buffer_Size);
-	static void PreloadReferences_HeadTail(vector<SEQ_ID_t>* R, vector<Enum::LazyData>* lazyData, vector<size_t>* lazyDataSizes, vector<vector<Enum::Position>>* combiPosition, vector<vector<Enum::Position>>* combiPosition_Last, vector<vector<Enum::HeadTailSequence>>* dest, vector<HASH_STREAMPOS>* refStreamPos, size_t considerThreshold, vector<hashmap_HeadTailBuffer>* HashmapHeadTailBuffers, vector<vector<char>>* tempReferenceSequences);
 	static void PreloadReferences_InQueryList(Sequences* sequences, vector<vector<SEQ_ID_t>>* References, vector<vector<vector<Enum::Position>>>* comboPosition, vector<vector<vector<Enum::Position>>>* combiPosition_Last, vector<vector<vector<Enum::HeadTailSequence>>>* headTailSequences, vector<HASH_STREAMPOS>* refStreamPos, size_t considerThreshold, char** ReferenceSequences_Buffer);
 
 	void PreloadReferences_InQueryList(vector<vector<SEQ_ID_t>>* References, vector<HASH_STREAMPOS>* refStreamPos);
@@ -183,10 +182,6 @@ private:
 
 	SEQ_AMOUNT_t TotalQuerySequencesAnalysed = 0;
 	SEQ_ID_t Query_Processed_LastID = 0;
-#ifdef __linux__
-	static void ShowMemUsage();
-
-#endif
 
 	LogToScreen* logResultsToScreen;
 	Sequences* sequences;
@@ -210,7 +205,6 @@ private:
 
 
 	static void * TGetHighestScoreUsingCPU(void * args);
-	static void AppendToCombiPosition(vector<vector<Enum::Position>>* combiPosition, size_t* cntAppendToCombiPosition, size_t OrderNumber, size_t iCP, SEQ_ID_t hashmapHitPos, SEQ_POS_t currentCharPosition_InQuery);
 	static void * TGetHighestScoreUsingGPU(void * args);
 
 

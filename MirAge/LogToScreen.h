@@ -25,7 +25,6 @@ public:
 	LogToScreen &operator <<(std::ostream& (*data)(std::ostream&)); // So 'endl' is also accepted
 
 	void MuteScreen();
-	void Flush();
 	string FlushBuffer();
 	~LogToScreen();
 };

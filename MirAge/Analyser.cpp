@@ -74,41 +74,6 @@ unsigned long Analyser::GetMemMachineGB()
 
 
 
-void Analyser::ShowMemUsage() {
-
-
-	struct sysinfo myinfo;
-	unsigned long total_bytes;
-	unsigned long free_bytes;
-	unsigned long used_bytes;
-	unsigned long shared_bytes;
-	unsigned long bufferram_bytes;
-	unsigned long totalhigh_bytes;
-	unsigned long freehigh_bytes;
-
-	sysinfo(&myinfo);
-
-	total_bytes = myinfo.mem_unit * myinfo.totalram;
-	free_bytes = myinfo.mem_unit * myinfo.freeram;
-	used_bytes = total_bytes - free_bytes;
-	shared_bytes = myinfo.mem_unit - myinfo.sharedram;
-	bufferram_bytes = myinfo.mem_unit - myinfo.bufferram;
-	totalhigh_bytes = myinfo.mem_unit - myinfo.totalhigh;
-	freehigh_bytes = myinfo.mem_unit - myinfo.freehigh;
-
-
-
-
-	printf("total usable main memory is %lu B, %lu MB, %lu GB\n", total_bytes, total_bytes / 1024 / 1024, total_bytes / 1024 / 1024 / 1024);
-	printf("total free main memory is %lu B, %lu MB, %lu GB\n", free_bytes, free_bytes / 1024 / 1024, free_bytes / 1024 / 1024 / 1024);
-	printf("total used main memory is %lu B, %lu MB, %lu GB\n", used_bytes, used_bytes / 1024 / 1024, used_bytes / 1024 / 1024 / 1024);
-	printf("total sharedram main memory is %lu B, %lu MB, %lu GB\n", shared_bytes, shared_bytes / 1024 / 1024, shared_bytes / 1024 / 1024 / 1024);
-	printf("total bufferram main memory is %lu B, %lu MB, %lu GB\n", bufferram_bytes, bufferram_bytes / 1024 / 1024, bufferram_bytes / 1024 / 1024 / 1024);
-	printf("total totalhigh main memory is %lu B, %lu MB, %lu GB\n", totalhigh_bytes, totalhigh_bytes / 1024 / 1024, totalhigh_bytes / 1024 / 1024 / 1024);
-	printf("total freehigh main memory is %lu B, %lu MB, %lu GB\n", freehigh_bytes, freehigh_bytes / 1024 / 1024, freehigh_bytes / 1024 / 1024 / 1024);
-
-
-}
 
 #else
 
@@ -644,23 +609,6 @@ void* Analyser::TGetHighestScoreUsingCPU(void* args)
 }
 
 
-void Analyser::AppendToCombiPosition(vector<vector<Enum::Position>>* combiPosition, size_t* cntAppendToCombiPosition, size_t OrderNumber, size_t iCP, SEQ_ID_t hashmapHitPos, SEQ_POS_t currentCharPosition_InQuery)
-{
-
-	MultiThreading m;
-	while (true)
-	{
-		if (*cntAppendToCombiPosition == OrderNumber)
-		{
-			(*combiPosition)[iCP].emplace_back(hashmapHitPos, currentCharPosition_InQuery);
-			*cntAppendToCombiPosition = (*cntAppendToCombiPosition) + 1;
-			return;
-		}
-
-		m.SleepGPU();
-	}
-}
-
 
 ///
 /// Calculate highest MirAge score using GPU (CUDA/OpenCL)
@@ -924,17 +872,6 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	return NULL;
 }
 
-// Compare two Enum::Position objects
-bool compareCombiPosition(Enum::Position i, Enum::Position j)
-{
-	if (i.Reference != j.Reference)
-		return i.Reference < j.Reference;
-
-	return i.Query < j.Query;
-}
-
-
-
 
 // Sort data based on Reference ID and Position
 // When threads are less than 2 or data length is less than number of threads, do normal sort
@@ -975,63 +912,7 @@ void mtSort_FoundRefID_Pos_Pairs(pair<SEQ_ID_t, Enum::Position>  *data, size_t l
 	}
 }
 
-// Sort data based on Reference ID and Query ID
-// When threads are less than 2 or data length is less than number of threads, do normal sort
-// Otherwise, split data in half and sort each half in a separate thread, then merge the sorted halves
-void mtSort_Pos(Enum::Position *data, size_t len, int nbThreads)
-{
-	if (nbThreads < 2 || len <= nbThreads) {
-		// Single thread sort
-		sort(data, (&(data[len])), [&](Enum::Position i, Enum::Position j) {
-			if (i.Reference != j.Reference)
-				return i.Reference < j.Reference;
 
-			return i.Query < j.Query;
-		});
-	}
-	else {
-		// Multi-threaded sort
-
-		std::future<void> b = std::async(std::launch::async, mtSort_Pos, data, len / 2, nbThreads / 2);
-
-		mtSort_Pos(&data[len / 2], len - len / 2, nbThreads / 2);
-		b.wait();
-
-		std::inplace_merge(data, &data[len / 2], &data[len], [&](Enum::Position i, Enum::Position j) {
-
-
-			if (i.Reference != j.Reference)
-				return i.Reference < j.Reference;
-
-			return i.Query < j.Query;
-
-		});
-	}
-}
-
-// Sort data based on SEQ_ID_t
-// When threads are less than 2 or data length is less than number of threads, do normal sort
-// Otherwise, split data in half and sort each half in a separate thread, then merge the sorted halves
-void mtSort_seqID_VPos(pair<SEQ_ID_t, vector<Enum::Position>> *data, size_t len, int nbThreads)
-{
-	if (nbThreads < 2 || len <= nbThreads) {
-		// Single thread sort
-		sort(data, (&(data[len])), [&](pair<SEQ_ID_t, vector<Enum::Position>> i, pair<SEQ_ID_t, vector<Enum::Position>> j) {
-			return i.first < j.first;
-		});
-	}
-	else {
-		// Multi-threaded sort
-		std::future<void> b = std::async(std::launch::async, mtSort_seqID_VPos, data, len / 2, nbThreads / 2);
-
-		mtSort_seqID_VPos(&data[len / 2], len - len / 2, nbThreads / 2);
-		b.wait();
-
-		std::inplace_merge(data, &data[len / 2], &data[len], [&](pair<SEQ_ID_t, vector<Enum::Position>> i, pair<SEQ_ID_t, vector<Enum::Position>> j) {
-			return i.first < j.first;
-		});
-	}
-}
 
 // Sort data based on Hashmap_ID and HashStreamPosition
 // When threads are less than 2 or data length is less than number of threads, do normal sort
@@ -1070,29 +951,6 @@ void mtSort_ToLoad(Analyser::References_ToLoad *data, size_t len, int nbThreads)
 	}
 }
 
-// Sort data based on values in data array
-// When threads are less than 2 or data length is less than number of threads, do normal sort
-// Otherwise, split data in half and sort each half in a separate thread, then merge the sorted halves
-void mtSort_ByVector(SEQ_ID_t *data, size_t len, int nbThreads)
-{
-	if (nbThreads < 2 || len <= nbThreads) 
-	{
-		// Single thread sort
-		sort(data, (&(data[len])), [&](size_t i, size_t j) { return i < j; });
-	}
-	else 
-	{
-		// Multi-threaded sort
-		std::future<void> b = std::async(std::launch::async, mtSort_ByVector, data, len / 2, nbThreads - 2);
-		std::future<void> a = std::async(std::launch::async, mtSort_ByVector, &data[len / 2], len - len / 2, nbThreads - 2);
-
-		a.wait();
-		b.wait();
-
-		std::inplace_merge(data, &data[len / 2], &data[len], [&](size_t i, size_t j) { return i < j; });
-	}
-}
-
 
 // Resize combiHitsPositions
 void vector_Resize_combiHitsPositions(vector<vector <Enum::Position>>* toResize, size_t size)
@@ -1100,58 +958,11 @@ void vector_Resize_combiHitsPositions(vector<vector <Enum::Position>>* toResize,
 	toResize->resize(size);
 }
 
-// Transform FoundRefID_Pos_Pairs to FoundRefIDs
-void transformFoundRef_To_FoundPositions(vector<pair<SEQ_ID_t, Enum::Position>>* in, vector<Enum::Position> * out)
-{
-	std::transform(in->begin(), in->end(), std::back_inserter(*out), [](const std::pair<SEQ_ID_t, Enum::Position>& p) {return p.second; });
-}
-
 
 //Prepare lookup tables for next hash positions
 mutex mFoundRefID_Pos_Pairs_AddHighestOnly;
-void FoundRefID_Pos_Pairs_AddHighestOnly(const SEQ_ID_t* referenceID, const SEQ_ID_t* hashmapHitPos, size_t vSeqIDs_Size, unordered_set<SEQ_ID_t>* countSuccesivePerSeqID_Highest_Only, vector<pair<SEQ_ID_t, Enum::Position>>* FoundRefID_Pos_Pairs, SEQ_POS_t currentCharPosition_InQuery)
-{
-	for (size_t k = 0; k < vSeqIDs_Size; k++)
-	{
-		bool bAppendToPairs = countSuccesivePerSeqID_Highest_Only->find(*referenceID) != countSuccesivePerSeqID_Highest_Only->end();
-
-		if (bAppendToPairs)
-		{
-			mFoundRefID_Pos_Pairs_AddHighestOnly.lock();
-			FoundRefID_Pos_Pairs->emplace_back(*referenceID, Enum::Position{ (*hashmapHitPos), (currentCharPosition_InQuery) });
-			mFoundRefID_Pos_Pairs_AddHighestOnly.unlock();
-
-		}
-		referenceID++;
-		hashmapHitPos++;
-	}
-}
-
-// Sort FoundRefIDs based on values in the vector
-void mt_mtSort_ByVector(vector<SEQ_ID_t>* FoundRefIDsCurrentFile_PerPos)
-{
-	mtSort_ByVector(&FoundRefIDsCurrentFile_PerPos->front(), FoundRefIDsCurrentFile_PerPos->size(), 4);
-}
-
-// Load hashmap data from disk into memory (high memory mode)
-void LoadHashlistFromDisk_HighMem(size_t iFileID, hashmap_MatchedHashStreamPos* elems, MultiThreading* multiThreading, vector<byte*>* buffer_total, byte** buffer_total_start)
-{
-	size_t offset = Hashmap::Hashmap_First_PosData_HashStreamPos[iFileID];
-	char* ptrStartData = Hashmap::Hashmap_Position_Data[iFileID];
-
-	size_t buffer_total_size = 0;
-	for (auto& el : *elems)
-	{
-		buffer_total_size += el.second.BufferSize;
-	}
-	buffer_total->reserve(elems->size());
 
 
-	for (auto& el : *elems)
-	{
-		buffer_total->emplace_back((byte*)ptrStartData + (el.first - offset));
-	}
-}
 
 // Load hashmap data from disk into memory (Normal memory mode)
 void LoadHashlistFromDisk(size_t iFileID, vector<pair<HASH_STREAMPOS, BufferHashmapToReadFromFile*>>* elems, MultiThreading* multiThreading, byte** buffer_total, byte** buffer_total_start)
@@ -2439,124 +2250,8 @@ void Analyser::PreloadReferences_HeadTail_Prereserve_Mem(vector<SEQ_ID_t>* R, ve
 
 
 #include<thread>
-// Preload head-tail sequences from references
-void Analyser::PreloadReferences_HeadTail(vector<SEQ_ID_t>* R, vector<Enum::LazyData>* lazyData, vector<size_t>* lazyDataSizes, vector<vector<Enum::Position>>* combiPosition, vector<vector<Enum::Position>>* combiPosition_Last, vector<vector<Enum::HeadTailSequence>>* dest, vector<HASH_STREAMPOS>* refStreamPos, size_t considerThreshold, vector<hashmap_HeadTailBuffer>* HashmapHeadTailBufferst, vector<vector<char>>* tempReferenceSequences)
-{
-	(*dest).resize(R->size());
-
-	int prev_HashmapID = Hashmap::GetHashmapID((*R)[0]);
-	Enum::LazyData* ptrLazyData = &(*lazyData)[prev_HashmapID];
-
-	ifstream* s = new ifstream();
-	s->rdbuf()->pubsetbuf(0, 0);
-	OpenStream(s, &Hashmap::HashmapFileLocations[Hashmap::GetHashmapID((*R)[0])][0]);
-
-	vector<Enum::HeadTailSequence>* ptrDest = &(*dest)[0];
-	vector<Enum::Position>* ptrCombiPosition = &(*combiPosition)[0];
-	vector<Enum::Position>* ptrCombiPosition_Last = &(*combiPosition_Last)[0];
 
 
-	vector<hashmap_HeadTailBuffer*>* HashmapHeadTailBuffers = new vector<hashmap_HeadTailBuffer*>();
-	HashmapHeadTailBuffers->reserve(Hashmap::HashmapFileLocations.size());
-
-	// Initialise head-tail buffers for each hashmap file
-	for (int i = 0; i < Hashmap::HashmapFileLocations.size(); i++)
-	{
-		hashmap_HeadTailBuffer* ghh = new hashmap_HeadTailBuffer();
-		HashmapHeadTailBuffers->emplace_back(ghh);
-	}
-	hashmap_uniques_seq_IDs LoadedReferenceID;
-
-	// Load head-tail sequences
-	for (size_t i = 0; i < R->size(); i++)
-	{
-		int hashmapID = Hashmap::GetHashmapID((*R)[i]);
-
-		if (hashmapID != prev_HashmapID)
-		{
-			Enum::LazyData* ptrLazyData = &(*lazyData)[hashmapID];
-
-			s->close();
-			OpenStream(s, &Hashmap::HashmapFileLocations[Hashmap::GetHashmapID((*R)[i])][0]);
-			prev_HashmapID = hashmapID;
-		}
-		SEQ_ID_t rID = (*R)[i];
-		size_t size_combiPosition = ptrCombiPosition->size();
-
-		Enum::Position* ptrCombiPosition_Pos = &(*ptrCombiPosition)[0];
-		Enum::Position* ptrCombiPosition_Last_Pos = &(*ptrCombiPosition_Last)[0];
-		Enum::HeadTailSequence* ptrHTS = &(*ptrDest)[0];
-
-
-		// Load head-tail sequences for each combiPosition
-		for (size_t cID = 0; cID < size_combiPosition; cID++)
-		{
-
-			if ((*tempReferenceSequences)[rID].size() > 0) // check if cache is used
-				Sequences::GetLazyContent_HeadTail(lazyDataSizes, rID, ptrCombiPosition_Pos, ptrCombiPosition_Last_Pos, ptrHTS, considerThreshold, &(*tempReferenceSequences)[rID]);
-			else
-				Sequences::GetLazyContent_HeadTail(lazyData, lazyDataSizes, rID, ptrCombiPosition_Pos, ptrCombiPosition_Last_Pos, ptrHTS, considerThreshold, s, refStreamPos, hashmapID, ((*HashmapHeadTailBuffers)[hashmapID]), ptrLazyData);
-			ptrCombiPosition_Pos++;
-			ptrCombiPosition_Last_Pos++;
-			ptrHTS++;
-		}
-
-
-		ptrDest++;
-		ptrCombiPosition++;
-		ptrCombiPosition_Last++;
-	}
-	s->close();
-	delete s;
-
-
-}
-
-// Preload references from disk
-void TPreloadReferences_LoadFromDisk(Analyser::References_ToLoad* rtl_Current, Analyser::References_ToLoad* rtl_end)
-{
-
-
-	ifstream* s = new ifstream();
-
-	int prev_HashmapID = 0;
-	OpenStream(s, &Hashmap::HashmapFileLocations[0][0]);
-
-	// Load references
-	while (rtl_Current <= rtl_end)
-	{
-		if (rtl_Current->dstSize == 0)
-			continue;
-
-		if (rtl_Current->Hashmap_ID != prev_HashmapID)
-		{
-			s->close();
-			OpenStream(s, &Hashmap::HashmapFileLocations[rtl_Current->Hashmap_ID][0]);
-			prev_HashmapID = rtl_Current->Hashmap_ID;
-		}
-		Sequences::GetLazyContent_HeadTail(s, &rtl_Current->HashStreamPosition, rtl_Current->dstReference, rtl_Current->dstSize);
-
-		rtl_Current++;
-	}
-
-	s->close();
-	delete s;
-
-}
-
-// Preload references from disk using local buffer and memcpy
-void TPreloadReferences_LoadFromDisk_LocalBuffer_Memcpy(vector<Analyser::References_ToLoad*> shortList, HASH_STREAMPOS firstPosInShortList, char* readBuffer)
-{
-	Analyser::References_ToLoad** ptrShortList = &shortList[0];
-	size_t ShortListSize = shortList.size();
-	for (size_t i = 0; i < ShortListSize; i++)
-	{
-		memcpy((*ptrShortList)->dstReference, readBuffer + ((*ptrShortList)->HashStreamPosition - firstPosInShortList), (*ptrShortList)->dstSize);
-		ptrShortList++;
-	}
-
-	delete[] readBuffer;
-}
 
 // Preload references from disk using local buffer and grouping reads
 void TPreloadReferences_LoadFromDisk_LocalBuffer(Analyser::References_ToLoad* rtl_Current, Analyser::References_ToLoad* rtl_end)
@@ -2589,7 +2284,8 @@ void TPreloadReferences_LoadFromDisk_LocalBuffer(Analyser::References_ToLoad* rt
 	firstPosInShortList = shortList_Start->HashStreamPosition;
 	firstHashmapIDInShortList = shortList_Start->Hashmap_ID;
 
-	
+	HASH_STREAMPOS shortList_End = 0;
+
 	while (true)
 	{
 
@@ -2608,8 +2304,7 @@ void TPreloadReferences_LoadFromDisk_LocalBuffer(Analyser::References_ToLoad* rt
 
 			}
 
-			size_t readSize = (rtl_Current - 1)->HashStreamPosition - shortList_Start->HashStreamPosition;
-			readSize += (rtl_Current - 1)->dstSize;
+			size_t readSize = shortList_End - firstPosInShortList;
 
 			// Only allocate new buffer when we need more than the previous round
 			if (readSize > currentReadBufferSize)
@@ -2636,7 +2331,11 @@ void TPreloadReferences_LoadFromDisk_LocalBuffer(Analyser::References_ToLoad* rt
 			shortList_Start = rtl_Current;
 			firstPosInShortList = shortList_Start->HashStreamPosition;
 			firstHashmapIDInShortList = shortList_Start->Hashmap_ID;
+			shortList_End = 0;
 		}
+
+		if (rtl_Current->HashStreamPosition + rtl_Current->dstSize > shortList_End)
+			shortList_End = rtl_Current->HashStreamPosition + rtl_Current->dstSize;
 
 		rtl_Previous = rtl_Current;
 		rtl_Current++;
@@ -2735,7 +2434,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 
 
 
-	//dit kan je wel multithread..elke thread een vector<... to load...> local laten maken en op het eind een mutex en .insert.. in de master
 
 	for (int i = 0; i < References->size(); i++)
 
@@ -2846,7 +2544,6 @@ void Analyser::PreloadReferences_InQueryList(Sequences* sequences, vector<vector
 
 
 
-	//ga ik nu zo snel met memcpy dat ik tegen ene probleem aan loop die out-of-sync issues geeft?
 	if (UseTrashCan)// && Hashmap::Hashmap_Load_Reference_Memory_UsageMode != Enum::Hashmap_MemoryUsageMode::High)
 	{
 		mTrashCan.lock();
@@ -3285,7 +2982,7 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 				// We've hardware to work with! Utilize! :)
 				hardware->DeviceQueueSize[DeviceID]++;
 
-				// Prereset the device (in parallel so when it takes a long time, we can do de preperation of the data in parallel)
+				// Prereset the device (in parallel so when it takes a long time, we can do the preparation of the data in parallel)
 
 				// Prepare input data
 				size_t blockSize = hardware->BlockSize_Current[DeviceID];
@@ -3685,7 +3382,6 @@ void Analyser::ExecuteAnalysis_MultiHardware(size_t timeStartProgram)
 					}
 					else
 					{
-						//de headers tijdens multinode lijken niet weggehaald te worden
 						if (hardware->BlockSize_AutoIncrease_IsActive)
 							display->ShowProgress(argsForGPU->querySequences.size() / 2, TotalQuerySequencesAnalysed, numOfQuerySequences, sequences->DuplicateQuerySequencesCount, DeviceID, hardware->TypeName[DeviceID], multiNodePlatform->Node_Current_Index, startTimeAnalyse, percentageFreeMem, startTimeAnalyse, hardware->BlockSize_AutoIncrease_AllDevicesStabilized);
 						else

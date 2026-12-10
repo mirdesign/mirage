@@ -66,7 +66,6 @@ public:
 	void RemoveNodeReadyFile();
 	void WriteNodeReadyFile(string LogPath);
 	void WaitForAllNodesToBeReady();
-	void SummarizePercentageOfAllNodes();
 	void SummarizeAllNodes();
 
 	const string LOG_FILE_APPEND_PATH_PERCENTAGE_OVERVIEW = "final-percentage.overview.log";

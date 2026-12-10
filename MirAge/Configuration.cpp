@@ -68,13 +68,6 @@ inline std::string& trim(std::string& s, const char* t = removeInTrim)
 }
 
 
-///
-/// Read the taxonomy file
-///
-unsigned int FileRead(istream & is, vector <char> & buff) {
-	is.read(&buff[0], buff.size());
-	return is.gcount();
-}
 
 ///
 /// Read and parse the configuration file

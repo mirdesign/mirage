@@ -52,32 +52,6 @@ bool LogManager::IsDisabled()
 	return disabled;
 }
 
-///
-/// Clear content of the current logfile
-///
-void LogManager::ClearFile()
-{
-	if (IsDisabled())
-		return;
-	mutexLogObject.lock();
-
-	out.close();
-	out.open(logFile, ios::trunc);
-	out.imbue(locale(""));
-
-	if (!out.is_open())
-	{
-		cerr << "\nERROR with file destination:[" << logFile << "]" << endl;
-		for (int i = 0; i < 5; i++)
-		{
-			cerr << "********************************************************" << endl;
-		}
-		cerr << "******************PROGRAM TERMINATED********************\n";
-		exit(1);
-	}
-	mutexLogObject.unlock();
-
-}
 
 ///
 /// Log line
@@ -87,29 +61,7 @@ void LogManager::LogLine(string LogMessage)
 	this->Log(LogMessage, true);
 }
 
-///
-/// Log line
-///
-void LogManager::LogLine(int LogMessage)
-{
-	this->Log(LogMessage, true);
-}
 
-///
-/// Log line
-///
-void LogManager::LogLine(float LogMessage)
-{
-	this->Log(LogMessage, true);
-}
-
-///
-/// Log line
-///
-void LogManager::LogLine(double LogMessage)
-{
-	this->Log(LogMessage, true);
-}
 
 
 ///
@@ -163,54 +115,6 @@ void LogManager::LogObject(T logMessage, bool newLine)
 
 }
 
-///
-/// Log message
-///
-template<typename T>
-void LogManager::LogObject(T* logMessage, size_t size, bool newLine)
-{
-	// Do not continue if current logmanager is disabled
-	if (IsDisabled())
-		return;
-	mutexLogObject.lock();
-
-	if (buffered)
-	{
-		// Store message in buffer
-		if (newLine)
-			bufferStream << logMessage << endl;
-		else
-			bufferStream << logMessage;
-	}
-	else
-	{
-		// Save message to stream
-		int retryCount = 0;
-		int retryMax = 100;
-		bool logSucces(false);
-		while (!logSucces)
-		{
-			retryCount++;
-			try
-			{
-				out.write(logMessage, size);
-				if (newLine)
-					out << endl;
-
-				logSucces = true;
-			}
-			catch (exception e) {
-				if (retryCount >= retryMax)
-				{
-					mutexLogObject.unlock();
-					throw e;
-				}
-			}
-		}
-	}
-	mutexLogObject.unlock();
-}
-
 
 ///
 /// Log message
@@ -225,61 +129,9 @@ void LogManager::Log(string LogMessage, bool newLine)
 }
 
 
-///
-/// Log message
-///
-void LogManager::Log(char* LogMessage, size_t size, bool newLine)
-{
-	LogObject(LogMessage, size, newLine);
-}
-
-///
-/// Log message
-///
-void LogManager::Log(char LogMessage, bool newLine)
-{
-	string s(1, LogMessage);
-
-	LogObject(s, newLine);
-}
 
 
-///
-/// Log message
-///
-void LogManager::Log(uint32_t LogMessage, bool newLine)
-{
-	LogObject(LogMessage, newLine);
-}
-///
-/// Log message
-///
-void LogManager::Log(uint64_t LogMessage, bool newLine)
-{
-	LogObject(LogMessage, newLine);
-}
-///
-/// Log message
-///
-void LogManager::Log(int LogMessage, bool newLine)
-{
-	LogObject(LogMessage, newLine);
-}
 
-///
-/// Log message
-///
-void LogManager::Log(float LogMessage, bool newLine)
-{
-	out << LogMessage;
-}
-///
-/// Log message
-///
-void LogManager::Log(double LogMessage, bool newLine)
-{
-	out << LogMessage;
-}
 
 ///
 /// Creates:

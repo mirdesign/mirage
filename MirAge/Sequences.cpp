@@ -93,7 +93,7 @@ void* Sequences::TReadFastaSequencesFromMem(void* args)
 		if (*pHeaderStartPositions == '\n')
 		{
 			dataCnt = pHeaderStartPositions - pFirstStart;
-			free(line);
+			delete[] line;
 			line = new char[dataCnt];
 			memcpy(line, pFirstStart, dataCnt);
 			pFirstStart = pHeaderStartPositions;
@@ -210,25 +210,6 @@ void* Sequences::TReadFastaSequencesFromMem(void* args)
 	return NULL;
 }
 
-///
-/// Empty sequence data and headers
-///
-void Sequences::ResetReferenceSequences()
-{
-	size_t preSize = referenceHeaders.size();
-
-	vector<vector<char>>().swap(referenceSequences);
-
-
-	for (auto rh : referenceHeaders)
-		delete rh;
-	vector<vector<char>*>().swap(referenceHeaders);
-
-	referenceSequences.reserve(preSize);
-	referenceHeaders.reserve(preSize);
-}
-
-
 
 #ifdef _WIN32
 #include "Windows.h" // MultiByteToWideChar
@@ -272,13 +253,6 @@ struct Sequences::imemstream : virtual membuf, std::istream
 #endif
 
 
-///
-/// Thrashcan method to delete data later
-///
-static void Trashcan_TReadFileFromMemArgs_Thread(pair<vector<vector<char>>, vector<vector<char>>>* trash)
-{
-	delete[] trash;
-}
 
 void Sequences::GetNumberOfHeaders(char * &pFileMapPreSize, size_t &numberOfSequences, std::vector<char *> &newHeaderPositions, char * pFileMap, const size_t &lenFileMap, int &previousProgressLength, const size_t &startTimeLoading, size_t &infoTime, std::string &FileDescription)
 {
@@ -1051,26 +1025,6 @@ void Sequences::InitLazyLoading()
 	}
 }
 
-///
-/// Translate the sequences by using the taxonomy data
-///
-void Sequences::TranslateUsingTaxonomyFile(vector<vector<char>>* listToTranslate)
-{
-	for (size_t i = 0; i < listToTranslate->size(); i++)
-	{
-		string currentHeaderName = string((*listToTranslate)[i].begin() + 1, (*listToTranslate)[i].end()); // +1 to cut ">" away from fasta files
-		string newHeaderName = TaxonomyTranslateTable->GetConfigurationSetting(currentHeaderName, false);
-		replace(newHeaderName.begin(), newHeaderName.end(), *LogManager::Output_ColumnSeperator, '_'); // todo; check if this still works (changed to a static value)
-
-		if (newHeaderName != "")
-		{
-			(*listToTranslate)[i].clear();
-			(*listToTranslate)[i].shrink_to_fit();
-			(*listToTranslate)[i].insert((*listToTranslate)[i].end(), newHeaderName.begin(), newHeaderName.end());
-		}
-	}
-}
-
 
 ///
 /// Calculate correct sequence block sizes
@@ -1123,14 +1077,6 @@ void Sequences::PrepareSequencesForMultiNodeEnv(MultiNodePlatform *multiNodePlat
 
 
 
-///
-/// compare length of String. Used to sort lists based on length
-struct Sequences::compareLen {
-	bool operator()(const vector<char> first, const vector<char> second) {
-		return first.size() < second.size();
-	}
-};
-
 
 #include <numeric>
 void Sequences::SortQuerySequences(vector<vector<char>>* ptrSequences, vector<vector<char>*>* ptrHeaders)
@@ -1141,7 +1087,12 @@ void Sequences::SortQuerySequences(vector<vector<char>>* ptrSequences, vector<ve
 
 	vector<size_t> p(ptrSequences->size());
 	iota(p.begin(), p.end(), 0);
-	sort(p.begin(), p.end(), [&](size_t i, size_t j) { return strcmp((*ptrSequences)[i].data(), (*ptrSequences)[j].data()) < 0; });
+	sort(p.begin(), p.end(), [&](size_t i, size_t j) {
+		const vector<char>& a = (*ptrSequences)[i];
+		const vector<char>& b = (*ptrSequences)[j];
+		int cmp = memcmp(a.data(), b.data(), min(a.size(), b.size()));
+		return cmp != 0 ? cmp < 0 : a.size() < b.size();
+	});
 
 
 	vector<vector<char>> sorted_Sequences((*ptrSequences).size());
@@ -1337,22 +1288,6 @@ void Sequences::GetLazyContentASync(vector<HASH_STREAMPOS>* streamposStart, vect
 	retVal->swap(bufRetVal);
 }
 
-///
-/// Get head an tail from buffer
-///
-void Sequences::GetLazyContent_HeadTail(vector<size_t>* reference_lazy_sizes, size_t refID, Enum::Position* head, Enum::Position* tail, Enum::HeadTailSequence* dest, size_t considerThreshold, vector<char>* tempRefSequence)
-{
-	HASH_STREAMPOS spToItems = 0;
-	dest->SequenceLength = (*reference_lazy_sizes)[refID];
-
-	// Get max length
-	size_t numCharsHead = std::min<size_t>(head->Reference, considerThreshold);
-	size_t numCharsTail = min(considerThreshold, dest->SequenceLength - tail->Reference);
-
-	// Copy head and tail
-	memcpy(dest->Head, tempRefSequence->data() + head->Reference - numCharsHead, numCharsHead);
-	memcpy(dest->Tail, tempRefSequence->data() + tail->Reference, numCharsTail);
-}
 
 ///
 /// Get head an tail from hashmap
@@ -1363,68 +1298,6 @@ void Sequences::GetLazyContent_HeadTail(ifstream* s, HASH_STREAMPOS* HashStreamP
 	s->read(dstReference, dstSize);
 }
 
-
-///
-/// Get heads and tails
-///
-void Sequences::GetLazyContent_HeadTail(vector<Enum::LazyData>* reference_Lazy, vector<size_t>* reference_lazy_sizes, size_t refID, Enum::Position* head, Enum::Position* tail, Enum::HeadTailSequence* dest, size_t considerThreshold, ifstream* s, vector< HASH_STREAMPOS>* refStreamPos, int hashmapID, hashmap_HeadTailBuffer* HashmapHeadTailBuffers, Enum::LazyData* ptrLazyData)
-{
-
-	const bool useCache(false);
-
-	HASH_STREAMPOS spToItems = 0;
-	size_t numChars = 0;
-
-
-	if (!s->is_open())
-	{
-		display->logWarningMessage << "\nERROR Could not get head/tail from hashmap:[" << Hashmap::HashmapFileLocations[hashmapID] << "]" << endl;
-		display->logWarningMessage << strerror(errno) << endl;
-		display->FlushWarning(true);
-	}
-
-	spToItems = (*refStreamPos)[refID];
-
-	// Get Head
-	size_t numCharsHead = std::min<size_t>(head->Reference, considerThreshold);
-
-	spToItems += head->Reference;
-	spToItems -= numCharsHead;
-
-	if (useCache)
-	{
-		vMutex[hashmapID]->lock();
-		hashmap_HeadTailBuffer::const_iterator foundInCache = HashmapHeadTailBuffers->find(spToItems);
-		if (foundInCache != HashmapHeadTailBuffers->end())
-		{
-			vMutex[hashmapID]->unlock();
-			*dest = foundInCache->second;
-			return;
-		}
-		vMutex[hashmapID]->unlock();
-	}
-
-	dest->SequenceLength = (*reference_lazy_sizes)[refID];
-	size_t numCharsTail = min(considerThreshold, dest->SequenceLength - tail->Reference);
-
-
-	size_t bufferSize = numCharsHead + tail->Reference - head->Reference + numCharsTail;
-	char* bufferChars = new char[bufferSize];
-	s->seekg(spToItems);
-	s->read(bufferChars, bufferSize);
-
-	memcpy(dest->Head, bufferChars, numCharsHead);
-	memcpy(dest->Tail, bufferChars + numCharsHead + tail->Reference - head->Reference, numCharsTail);
-
-
-	if (useCache)
-	{
-		vMutex[hashmapID]->lock();
-		(*HashmapHeadTailBuffers).insert({ spToItems ,*dest });
-
-		vMutex[hashmapID]->unlock();
-	}
-}
 
 
 ///

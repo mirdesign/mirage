@@ -29,8 +29,6 @@ private:
 
 	template<typename T>
 	void LogObject(T logMessage, bool newLine);
-	template<typename T>
-	void LogObject(T* logMessage, size_t size, bool newLine);
 
 public:
 	void BufferOn();
@@ -43,19 +41,8 @@ public:
 	static const char* Output_DuplicateSeperator;
 	void Disable();
 	bool IsDisabled();
-	void LogLine(int LogMessage);
-	void LogLine(float LogMessage);
-	void LogLine(double LogMessage);
-	void ClearFile();
 	void LogLine(string LogMessage = "");
 	void Log(string LogMessage, bool newLine = false);
-	void Log(char LogMessage, bool newLine = false);
-	void Log(uint32_t LogMessage, bool newLine = false);
-	void Log(uint64_t LogMessage, bool newLine = false);
-	void Log(int LogMessage, bool newLine = false);
-	void Log(float LogMessage, bool newLine = false);
-	void Log(double LogMessage, bool newLine = false);
-	void Log(char* LogMessage, size_t size, bool newLine = false);
 
 	string CreateUniqueOutputFolders(char * Path, string HashmapFolderPath = "");
 	void Open(char* LogFilePath, char* FileNamePostfix = nullptr, char* FileNamePrefix = nullptr, char* FileNameResultType = nullptr, bool FileNameIsExactLocation = false);

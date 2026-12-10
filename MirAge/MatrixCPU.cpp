@@ -155,7 +155,7 @@ void CalculateScore(vector<char>* query, vector<Enum::HeadTailSequence>* HeadTai
 
 						if (row == 0 || cntReferencePos == 0 || index == 0)
 						{
-							numHead += rowReverse - 1;
+							numHead += rowReverse;
 							break;
 						}
 

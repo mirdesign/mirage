@@ -11,20 +11,6 @@ bool Files::file_exist(char *fileName)
 	return fileExist;
 }
 
-///
-/// Checks whether a folder exists by using the stat function to retrieve information about the specified path.
-///
-bool Files::folder_exist(char *folderName)
-{
-	struct stat info;
-
-	if (stat(folderName, &info) == 0)
-		if (info.st_mode & S_IFDIR)
-			return true;
-
-	return false;
-}
-
 
 Files::Files(Display * d)
 {
@@ -52,20 +38,6 @@ void Files::fileExistError(char *filename, string message)
 ///
 const string Files::TryGetFileExtention(char *fileName)
 {
-	char *ext = strrchr(fileName, '.');
-	if (ext == NULL)
-		return "";
-	return string(ext);
-}
-
-///
-/// Return the file extension of the given file name. If the file does not exist, an error is raised.
-///
-const string Files::GetFileExtention(char *fileName)
-{
-	if (!file_exist(fileName))
-		fileNotExistError(fileName, "Could not get file extention.");
-
 	char *ext = strrchr(fileName, '.');
 	if (ext == NULL)
 		return "";

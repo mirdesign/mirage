@@ -627,14 +627,6 @@ vector<MatrixResult> MatrixGPU::OpenCLGetHighestScore(vector<vector<char>*> seqQ
 		queue.enqueueWriteBuffer(buffer_seqPosAgainstPerQuery, CL_TRUE, 0, sizeof(SEQ_POS_t) * NumOfSequencesQuery, seqPosAgainstPerQuery);
 		totalSizeSend += sizeof(SEQ_POS_t) * NumOfSequencesQuery;
 
-		//ok, nu 1 query en 2 referenties pakken..kijken of de nummering klopt..
-		//	dan 1 query en 2000 referenties..klopt ?
-		//	dan 2 queries en 2 referenties..klopt ?
-		//	dan de rest
-
-		//	dan kijken; in cuda had ik querys -> referenties / threads -> threads...  moet dat hier ook weer? Hoe onderverdelen we dit in opencl?
-		//	
-		//	gaat de enqueueFillBuffer goed voor de scores? Even checken.
 
 
 		cl::Buffer buffer_referenceIDsPerQuery(context, CL_MEM_READ_ONLY, sizeof(SEQ_ID_t) * totalReferences);
@@ -781,10 +773,6 @@ vector<MatrixResult> MatrixGPU::OpenCLGetHighestScore(vector<vector<char>*> seqQ
 				unordered_map<float, MatrixResult::Results> scores;
 
 
-/*
-				ok, het draait nu..echter; GPU load is laag (betere verdeling van threading in opencl?)
-					en de resultaten voor all_databases klopt niet.. komt dat door de referenceID verandering?
-*/
 
 
 				iTo = iFrom + (relativeQueryReferenceCombinations.at(qID).size());

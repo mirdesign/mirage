@@ -145,10 +145,7 @@ public:
 
 	static vector<unordered_map<HASH_t, HASH_STREAMPOS>*>* referenceHashMapPositions_Lazy;
 	static vector<size_t> LazyLoadingCacheCounter;
-	static size_t GetSizeOfReferenceSequencesInCache(vector<vector<char>> v);
 
-	template<typename T>
-	static size_t GetSizeOfUnorderedMap(unordered_map<HASH_t, vector<T>>* om);
 
 	static void ResetHashmapTable();
 
@@ -164,7 +161,6 @@ public:
 	bool LoadReferenceDataFromHashmapDB_Lazy(ifstream* fPath, vector<Enum::LazyData>* dest, int hashmapID, BYTE_CNT BytesToReadData);
 
 	bool LoadReferenceDataFromHashmapDB(ifstream* infile, vector<char*>* dest, size_t numChars);
-	bool LoadReferenceDataFromHashmapDB(ifstream* infile, vector<vector<char>>* dest, vector<SEQ_ID_t>* sizes, size_t numItems);
 	///
 /// Build a hashmap table based on the loaded reference file
 ///
@@ -173,24 +169,16 @@ public:
 	void ConvertHashesFromThreadToHashmap(size_t vHashBuildByThreads_size);
 	string SaveHashmapTableV3(string outPath, char* HashmapFileLocation, size_t firstRefID_InCurrentHashMap = 0, size_t lastRefID_InCurrentHashMap = 0);
 
-	static void TidyLazyLoadingCache(int percentageFreeMem, Sequences* sequences);
 
 	static void* TBuildHashmapForReference_UsingDiskSpace(void* args);
 	static void* TBuildHashmapForReference(void* args);
 	// http://eternallyconfuzzled.com/tuts/algorithms/jsw_tut_hashing.aspx [Bernstein hash]
 
 	static uint32_t CreateHash32(unsigned char* key, int len);
-	static uint64_t CreateHash64(unsigned char * key, int len);
 	static uint32_t CreateHash24(unsigned char* key, int len);
-	static uint32_t CreateHash16(unsigned char * key, int len);
 
 
 	static 	uint8_t pearsonLookupTable[256];
-
-	static uint8_t pearsonHash(unsigned char* key, int len, uint8_t* lookupTable);
-	static uint16_t pearsonHash16(unsigned char* key, int len);
-	static uint32_t pearsonHash24(unsigned char* key, int len);
-
 
 
 	static bool IsReferenceHashMapDatabase(char* Path);
@@ -203,10 +191,6 @@ public:
 
 	Hashmap(Display *d, MultiThreading *mt, MultiNodePlatform *mnp, Sequences *s, int32_t *ct, LogManager *lfm, Files *f, Configuration *c);
 
-	void PrepareHashLookupBuffer(Sequences* sequences, Display* display);
-	static void BuildHashesForQuery(vector<char> * ptrQuerySeq_from, vector<char> * ptrQuerySeq_till, vector<HASH_t> ** ptrISH , size_t  ptrSteppingQuery, size_t hashSize, vector<SEQ_ID_t>* queryHashes);
-	void DecrompressHashmapPositionData(Display * display);
-	void LoadHashmapPositionData(Display* display);
 
 private:
 
@@ -250,4 +234,3 @@ private:
 };
 #endif
 
-void Unduplicate(std::vector<SEQ_ID_t> *vHashes);

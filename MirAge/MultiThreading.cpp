@@ -115,20 +115,6 @@ void MultiThreading::SetGPUActive(bool active, int GPUID)
 	mutGPUsActive.unlock();
 }
 
-bool MultiThreading::IsGPUActive(int GPUID)
-{
-	if (!GPUsActive_NumberSet)
-		throw runtime_error("GPUsActive array not set. Use SetGPUActive_NumberOfGPUs before using this method!");
-	if (!(GPUID < GPUsActive_numberOfGPUs))
-		throw runtime_error("GPUsActive array to small. Use SetGPUActive_NumberOfGPUs before using this method!");
-	bool retVal = false;
-	mutGPUsActive.lock();
-	retVal = *(GPUsActive + GPUID);
-	mutGPUsActive.unlock();
-
-	return retVal;
-}
-
 
 bool MultiThreading::AllGPUsActive()
 {

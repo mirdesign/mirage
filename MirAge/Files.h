@@ -29,12 +29,10 @@ public:
 	string NCBIAccession2TaxIDFile;
 
 	static const string TryGetFileExtention(char *fileName);
-	const string GetFileExtention(char *fileName);
 	string GetFileNameFromPath(string path);
 	void fileNotExistError(char  * filename, string message);
 	void fileExistError(char * filename, string message);
 	bool file_exist(char *fileName);
-	bool folder_exist(char *folderName);
 	Files(Display *d);
 
 };

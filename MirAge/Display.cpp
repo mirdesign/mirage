@@ -18,11 +18,6 @@ void Display::DisplayNewLine()
 	(*logToScreen) << endl;
 }
 
-void Display::DisplayFlush()
-{
-	logToScreen->Flush();
-}
-
 
 void Display::DisplayTitle(string Title, bool AddNewLine)
 {
@@ -748,28 +743,6 @@ double Display::GetEstimatedSeconds(size_t startTime, size_t totalSize, size_t c
 	return fEstimatedSeconds;
 }
 
-string Display::GetEstimatedTimeMessage(size_t startTime, size_t totalSize, size_t currentSize)
-{
-	string retVal = "";
-
-	// Estimation of time
-	double fEstimatedSeconds = GetEstimatedSeconds(startTime, totalSize, currentSize);
-
-	if (fEstimatedSeconds > 0)
-	{
-		size_t estimatedMinutes = fEstimatedSeconds / 60.0;
-		size_t estimatedHours = estimatedMinutes / 60.0;
-		size_t estimatedSeconds = fEstimatedSeconds;
-
-		estimatedMinutes -= estimatedHours * 60;
-		fEstimatedSeconds -= 60 * estimatedHours * 60;
-		fEstimatedSeconds -= estimatedMinutes * 60;
-
-		retVal = " (time estimated: ~" + to_string(fEstimatedSeconds) + "s " + to_string(estimatedMinutes) + "m " + to_string(estimatedHours) + "h) ";
-	}
-
-	return retVal;
-}
 
 #include <stdio.h>
 string Display::GetTimeMessage(size_t elapsedTime)

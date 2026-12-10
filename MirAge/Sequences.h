@@ -118,10 +118,8 @@ public:
 
 
 	static vector<ifstream*> vIfstream_hashmap;
-	static void GetLazyContent_HeadTail(vector<size_t>* reference_lazy_sizes, size_t refID, Enum::Position* head, Enum::Position* tail, Enum::HeadTailSequence* dest, size_t considerThreshold, vector<char>* tempRefSequence);
 	static void GetLazyContent_HeadTail(ifstream* s, HASH_STREAMPOS* HashStreamPosition, char* dstReference, size_t dstSize);
 
-	static void GetLazyContent_HeadTail(vector<Enum::LazyData>* reference_Lazy, vector<size_t>* reference_lazy_sizes, size_t refID, Enum::Position* head, Enum::Position* tail, Enum::HeadTailSequence* dest, size_t considerThreshold, ifstream* s, vector< HASH_STREAMPOS>* refStreamPos, int hashmapID, hashmap_HeadTailBuffer* HashmapHeadTailBuffers, Enum::LazyData* ptrLazyData);
 	static void GetLazyContentWithCache(vector<vector<char>>* cache, vector<SEQ_ID_t>* cacheSizes, vector<size_t>* cacheCounter, vector<HASH_STREAMPOS>* streamposStart, SEQ_ID_t refID, vector<char>* retVal, bool aSync = false);
 	static void GetLazyContentWithCache(vector<vector<char>*>* cache, vector<SEQ_ID_t>* cacheSizes, vector<size_t>* cacheCounter, vector<HASH_STREAMPOS>* streamposStart, SEQ_ID_t refID, vector<char>* retVal, bool aSync = false);
 	static void GetLazyContent(vector<HASH_STREAMPOS>* streamposStart, vector<size_t>* reference_sizes, size_t refID, string* retVal, size_t Offset = 0, size_t Length = 0);
@@ -160,7 +158,6 @@ public:
 	size_t Sequences_TotalToAnalyse = 0;
 
 
-	void TranslateUsingTaxonomyFile(vector<vector<char>>* listToTranslate);
 	void PrepareSequencesForMultiNodeEnv(MultiNodePlatform *multiNodePlatform, size_t numOfSequences);
 
 
@@ -168,12 +165,10 @@ public:
 	std::wstring s2ws(const std::string& s);
 #endif
 
-	void ResetReferenceSequences();
 
 	void SortQuerySequences(vector<vector<char>>* ptrSequences, vector<vector<char>*>* ptrHeaders);
 	void SortReferenceSequences(vector<vector<char>>* ptrSequences, vector<vector<char>*>* ptrHeaders);
 	
-	struct compareLen;
 	void IdentifyDuplicates(vector<vector<char>>* list);
 	void LoadInputFiles(string Output_Path, Hashmap *hashmap, bool IsGPUDeviceUsed);
 	void GetNumberOfHeaders(char * &pFileMapPreSize, size_t &numberOfSequences, std::vector<char *> &newHeaderPositions, char * pFileMap, const size_t &lenFileMap, int &previousProgressLength, const size_t &startTimeLoading, size_t &infoTime, std::string &FileDescription);

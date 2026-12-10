@@ -43,7 +43,6 @@ public:
 
 	void SetGPUActive_NumberOfGPUs(int numberOfGPUs);
 	void SetGPUActive(bool active, int GPUID);
-	bool IsGPUActive(int GPUID);
 	bool AllGPUsActive();
 	void SetGPUActive_AllStates(bool active);
 

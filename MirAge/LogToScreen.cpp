@@ -37,13 +37,6 @@ void LogToScreen::MuteScreen()
 	DirectFlush = false;
 }
 
-///
-/// Flush stream
-///
-void LogToScreen::Flush()
-{
-	cout.flush();
-}
 
 ///
 /// Flush buffered logs
