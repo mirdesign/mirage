@@ -327,79 +327,11 @@ void Hardware::Initialise(int maxCPUThreads)
 		// Check hardware type
 		if (Type_Configuration[i] == "CPU")
 		{
-			// CPU configuration
-			Type.push_back(Hardware::HardwareTypes::CPU);
-			CPU_Enabled = DeviceEnabled[i];
-
-			if (CPU_Enabled)
-			{
-				if (BlockSize_Current[i] > maxCPUThreads)
-				{
-					display->logWarningMessage << "Configuration file contains wrong value in 'HARDWARE_BlockSize' setting." << endl;
-					display->logWarningMessage << "Hardware Type 'CPU' is configured to use more threads (=BlockSize) than allowed by the 'Hardware_maxCPUThreads' setting." << endl;
-					display->logWarningMessage << "Please lower the blocksize or increase the maxCPUThreads." << endl;
-					display->logWarningMessage << "Be aware! Increasing 'Hardware_maxCPUThreads' may lead to insufficient system resources which prevent this program to run." << endl;
-					display->logWarningMessage << "Be aware! This is mainly trial-error to find out the maximum size for your system." << endl;
-					display->logWarningMessage << "Blocksize: " << BlockSize_Current[i] << endl;
-					display->logWarningMessage << "maxCPUThreads: " << maxCPUThreads << endl;
-					display->FlushWarning(true);
-				}
-			}
-
-			if (CPU_InConfiguration)
-			{
-				display->logWarningMessage << "Configuration file contains wrong value in 'Hardware_Types' setting." << endl;
-				display->logWarningMessage << "Hardware Type 'CPU' used more than once." << Type_Configuration[i] << endl;
-				display->logWarningMessage << "Only 1 CPU configuration is allowed." << endl;
-				display->logWarningMessage << "Program will stop." << endl;
-				display->FlushWarning(true);
-			}
-			MatrixGPU mg(multiThreading, display);
-			Devices.push_back(mg);
-			DeviceID.push_back(-1);
-			TypeName.push_back("CPU");
-			DisplayName.push_back("CPU");
-			AvailableMemory.push_back(0);
-			CPU_InConfiguration = true;
+			InitialiseCPUDevice(i, maxCPUThreads);
 		}
 		else if (Type_Configuration[i] == "GPU")
 		{
-			// GPU configuration
-			if (cGPUDeviceID < GPUDevicesDetected.size())
-			{
-				Type.push_back(Hardware::HardwareTypes::GPU);
-
-				MatrixGPU mg(multiThreading, display);
-
-				if (!GPUAcceleration_Enabled)
-				{
-					DeviceFailedToInitialiseOpenCL[i] = false;
-					DeviceEnabled[i] = false;
-				}
-				else
-				{
-					if (!mg.Initialise(GPUDevicesDetected[cGPUDeviceID].platformID, GPUDevicesDetected[cGPUDeviceID].deviceID))
-					{
-						DeviceFailedToInitialiseOpenCL[i] = true;
-						DeviceEnabled[i] = false;
-					}
-				}
-				GPUDevices.push_back(mg);
-				Devices.push_back(mg);
-				DeviceID.push_back(cGPUDeviceID);
-				TypeName.push_back("GPU");
-				DisplayName.push_back(GPUDevicesDetected[cGPUDeviceID].Name);
-				AvailableMemory.push_back(GPUDevicesDetected[cGPUDeviceID].GlobalSize);
-				cGPUDeviceID++;
-			}
-			else
-			{
-				display->logWarningMessage << "Configuration file contains wrong value in 'Hardware_Types' setting." << endl;
-				display->logWarningMessage << "Hardware Type configuration value: " << Type_Configuration[i] << endl;
-				display->logWarningMessage << "Too many GPU's configured. Not able to load GPU#: " << cGPUDeviceID + 1 << endl;
-				display->logWarningMessage << "Number of GPU available: " << GPUDevicesDetected.size() << endl;
-				display->FlushWarning(true);
-			}
+			InitialiseGPUDevice(i, GPUDevicesDetected, cGPUDeviceID);
 		}
 		else
 		{
@@ -422,6 +354,84 @@ void Hardware::Initialise(int maxCPUThreads)
 	isAutoIncreaseBlocksizeReady();
 
 	InitialiseCUDASettings();
+}
+
+void Hardware::InitialiseCPUDevice(size_t i, int maxCPUThreads)
+{
+	// CPU configuration
+	Type.push_back(Hardware::HardwareTypes::CPU);
+	CPU_Enabled = DeviceEnabled[i];
+
+	if (CPU_Enabled)
+	{
+		if (BlockSize_Current[i] > maxCPUThreads)
+		{
+			display->logWarningMessage << "Configuration file contains wrong value in 'HARDWARE_BlockSize' setting." << endl;
+			display->logWarningMessage << "Hardware Type 'CPU' is configured to use more threads (=BlockSize) than allowed by the 'Hardware_maxCPUThreads' setting." << endl;
+			display->logWarningMessage << "Please lower the blocksize or increase the maxCPUThreads." << endl;
+			display->logWarningMessage << "Be aware! Increasing 'Hardware_maxCPUThreads' may lead to insufficient system resources which prevent this program to run." << endl;
+			display->logWarningMessage << "Be aware! This is mainly trial-error to find out the maximum size for your system." << endl;
+			display->logWarningMessage << "Blocksize: " << BlockSize_Current[i] << endl;
+			display->logWarningMessage << "maxCPUThreads: " << maxCPUThreads << endl;
+			display->FlushWarning(true);
+		}
+	}
+
+	if (CPU_InConfiguration)
+	{
+		display->logWarningMessage << "Configuration file contains wrong value in 'Hardware_Types' setting." << endl;
+		display->logWarningMessage << "Hardware Type 'CPU' used more than once." << Type_Configuration[i] << endl;
+		display->logWarningMessage << "Only 1 CPU configuration is allowed." << endl;
+		display->logWarningMessage << "Program will stop." << endl;
+		display->FlushWarning(true);
+	}
+	MatrixGPU mg(multiThreading, display);
+	Devices.push_back(mg);
+	DeviceID.push_back(-1);
+	TypeName.push_back("CPU");
+	DisplayName.push_back("CPU");
+	AvailableMemory.push_back(0);
+	CPU_InConfiguration = true;
+}
+
+void Hardware::InitialiseGPUDevice(size_t i, vector<GPUDevice>& GPUDevicesDetected, int& cGPUDeviceID)
+{
+	// GPU configuration
+	if (cGPUDeviceID < GPUDevicesDetected.size())
+	{
+		Type.push_back(Hardware::HardwareTypes::GPU);
+
+		MatrixGPU mg(multiThreading, display);
+
+		if (!GPUAcceleration_Enabled)
+		{
+			DeviceFailedToInitialiseOpenCL[i] = false;
+			DeviceEnabled[i] = false;
+		}
+		else
+		{
+			if (!mg.Initialise(GPUDevicesDetected[cGPUDeviceID].platformID, GPUDevicesDetected[cGPUDeviceID].deviceID))
+			{
+				DeviceFailedToInitialiseOpenCL[i] = true;
+				DeviceEnabled[i] = false;
+			}
+		}
+		GPUDevices.push_back(mg);
+		Devices.push_back(mg);
+		DeviceID.push_back(cGPUDeviceID);
+		TypeName.push_back("GPU");
+		DisplayName.push_back(GPUDevicesDetected[cGPUDeviceID].Name);
+		AvailableMemory.push_back(GPUDevicesDetected[cGPUDeviceID].GlobalSize);
+		cGPUDeviceID++;
+	}
+	else
+	{
+		display->logWarningMessage << "Configuration file contains wrong value in 'Hardware_Types' setting." << endl;
+		display->logWarningMessage << "Hardware Type configuration value: " << Type_Configuration[i] << endl;
+		display->logWarningMessage << "Too many GPU's configured. Not able to load GPU#: " << cGPUDeviceID + 1 << endl;
+		display->logWarningMessage << "Number of GPU available: " << GPUDevicesDetected.size() << endl;
+		display->FlushWarning(true);
+	}
 }
 
 

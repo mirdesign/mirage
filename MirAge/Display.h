@@ -61,6 +61,11 @@ public:
 	void DisplaySplashScreen_Start();
 	void DisplaySplashScreen_End(size_t startTime, size_t startTimeAnalyse, string logFilePath, bool divideSequenceReadBetweenNodes, int Node_Current_Index);
 	void DisplayGeneralSettings(Files* files, LogManager* logManager, Sequences* sequences, MultiNodePlatform* multiNodePlatform, int32_t ConsiderThreshold);
+	void DisplayReferenceFiles(Files* files);
+	void DisplayBoostMode();
+	void DisplayAnalysisMode();
+	void DisplayMemoryUsageMode();
+	void DisplayMultiNodeSettings(MultiNodePlatform* multiNodePlatform);
 	void EraseChars(int NumberOfChars);
 	void FlushWarning(bool ExitProgramAfterFlush = false);
 

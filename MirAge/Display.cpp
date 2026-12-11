@@ -115,6 +115,39 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 {
 	DisplayHeader("Settings");
 
+	DisplayReferenceFiles(files);
+
+	DisplayTitleAndValue("Query file:", files->queryFilePath);
+	DisplayTitleAndValue("Log file:", logManager->GetLogFilePath());
+#ifdef __linux__
+	char hostname[1024];
+	hostname[1023] = '\0';
+	gethostname(hostname, 1023);
+	DisplayTitleAndValue("Hostname:", hostname);
+#endif
+	DisplayTitleAndValue("Supported bits:", sizeof(HASH_t) * 8);
+
+	DisplayBoostMode();
+
+
+	DisplayAnalysisMode();
+
+	DisplayMemoryUsageMode();
+
+
+
+	// Threshold
+	DisplayTitleAndValue("ConsiderThreshold:", ConsiderThreshold);
+	DisplayTitleAndValue("NCBI Accession2TaxID file:", (sequences->NCBIAccession2TaxID_Used ? files->NCBIAccession2TaxIDFile : "[none provided]"));
+	DisplayMultiNodeSettings(multiNodePlatform);
+
+	time_t start_time = chrono::system_clock::to_time_t(chrono::system_clock::now());
+	DisplayTitleAndValue("Current time:", ctime(&start_time));
+	DisplayTitleAndValue("Show file load progress:", (this->ShowFileLoadingTimeEstimates ? "yes" : "no"));
+}
+
+void Display::DisplayReferenceFiles(Files* files)
+{
 	int referenceMHMFiles = 0;
 	int referenceFastaFiles = 0;
 
@@ -152,17 +185,10 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 		logWarningMessage << "Program will stop." << endl;
 		FlushWarning(true);
 	}
+}
 
-	DisplayTitleAndValue("Query file:", files->queryFilePath);
-	DisplayTitleAndValue("Log file:", logManager->GetLogFilePath());
-#ifdef __linux__
-	char hostname[1024];
-	hostname[1023] = '\0';
-	gethostname(hostname, 1023);
-	DisplayTitleAndValue("Hostname:", hostname);
-#endif
-	DisplayTitleAndValue("Supported bits:", sizeof(HASH_t) * 8);
-
+void Display::DisplayBoostMode()
+{
 	// Boost mode
 	stringstream boostMessage;
 	if (Hashmap::Hashmap_Performance_Boost == 0)
@@ -174,8 +200,10 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 		boostMessage << ")";
 	}
 	DisplayTitleAndValue("Boost mode active:", boostMessage.str());
+}
 
-
+void Display::DisplayAnalysisMode()
+{
 	// Speed mode
 	string SpeedMode = "";
 	switch (Analyser::SpeedMode)
@@ -197,7 +225,10 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 		break;
 	}
 	DisplayTitleAndValue("Analysis mode:", SpeedMode);
+}
 
+void Display::DisplayMemoryUsageMode()
+{
 	// Memory usage mode
 	string MemUsageMode = "";
 	switch (Hashmap::Hashmap_Load_Reference_Memory_UsageMode)
@@ -220,12 +251,10 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 
 
 	DisplayTitleAndValue("Memory usage mode:", MemUsageMode);
+}
 
-
-
-	// Threshold
-	DisplayTitleAndValue("ConsiderThreshold:", ConsiderThreshold);
-	DisplayTitleAndValue("NCBI Accession2TaxID file:", (sequences->NCBIAccession2TaxID_Used ? files->NCBIAccession2TaxIDFile : "[none provided]"));
+void Display::DisplayMultiNodeSettings(MultiNodePlatform* multiNodePlatform)
+{
 	DisplayTitleAndValue("Multi-platform mode:", (multiNodePlatform->divideSequenceReadBetweenNodes ? "Yes" : "No"), false);
 	if (multiNodePlatform->divideSequenceReadBetweenNodes)
 	{
@@ -250,10 +279,6 @@ void Display::DisplayGeneralSettings(Files* files, LogManager* logManager, Seque
 	{
 		DisplayNewLine();
 	}
-
-	time_t start_time = chrono::system_clock::to_time_t(chrono::system_clock::now());
-	DisplayTitleAndValue("Current time:", ctime(&start_time));
-	DisplayTitleAndValue("Show file load progress:", (this->ShowFileLoadingTimeEstimates ? "yes" : "no"));
 }
 
 /// Erase the last char which has been writen on the screen

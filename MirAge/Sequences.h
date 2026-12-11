@@ -171,6 +171,8 @@ public:
 	
 	void IdentifyDuplicates(vector<vector<char>>* list);
 	void LoadInputFiles(string Output_Path, Hashmap *hashmap, bool IsGPUDeviceUsed);
+	void LoadQueryFile(bool IsGPUDeviceUsed);
+	void LoadReferenceFile(string Output_Path, Hashmap *hashmap, bool IsGPUDeviceUsed);
 	void GetNumberOfHeaders(char * &pFileMapPreSize, size_t &numberOfSequences, std::vector<char *> &newHeaderPositions, char * pFileMap, const size_t &lenFileMap, int &previousProgressLength, const size_t &startTimeLoading, size_t &infoTime, std::string &FileDescription);
 	void ReadFastaSequencesFromMem(string FileDescription, char* FileLocation, vector<vector<char>>* pSequences, char* pFileMap, size_t lenFileMap, vector<vector<char>*>* pHeaders, bool IsGPUDeviceUsed, size_t maxSequenceLength = 0, Hashmap* BuildHashmapDuringRead = nullptr);
 	void ReadFastaSequencesFromFile(string FileDescription, char* FileLocation, vector<vector<char>>* Sequences, vector<vector<char>*>* Headers, bool IsGPUDeviceUsed, size_t maxSequenceLength = 0, Hashmap* BuildHashmapDuringRead = nullptr);

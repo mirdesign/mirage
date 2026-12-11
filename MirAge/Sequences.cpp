@@ -862,6 +862,15 @@ void Sequences::LoadInputFiles(string Output_Path, Hashmap *hashmap, bool IsGPUD
 {
 	Sequences::display->DisplayHeader("Reading files");
 
+	LoadQueryFile(IsGPUDeviceUsed);
+
+	LoadReferenceFile(Output_Path, hashmap, IsGPUDeviceUsed);
+
+	PrepareSequencesForMultiNodeEnv(multiNodePlatform, inputSequences->size());
+}
+
+void Sequences::LoadQueryFile(bool IsGPUDeviceUsed)
+{
 	if (files->queryFilePath.size() > 0)
 	{
 		inputSequences = new vector<vector<char>>();
@@ -901,7 +910,10 @@ void Sequences::LoadInputFiles(string Output_Path, Hashmap *hashmap, bool IsGPUD
 		if (SkipDuplicateSequences)
 			IdentifyDuplicates(inputSequences);
 	}
+}
 
+void Sequences::LoadReferenceFile(string Output_Path, Hashmap *hashmap, bool IsGPUDeviceUsed)
+{
 	// Load Reference File
 	if (Hashmap::IsReferenceHashMapDatabase(&(files->referenceFilePath[0])[0]))  // [0] is used for reference since we do not support multiple fasta references at the moment. So if [0] is a hashmap, the rest is hashmap as well.
 	{
@@ -949,8 +961,6 @@ void Sequences::LoadInputFiles(string Output_Path, Hashmap *hashmap, bool IsGPUD
 
 		}
 	}
-
-	PrepareSequencesForMultiNodeEnv(multiNodePlatform, inputSequences->size());
 }
 
 

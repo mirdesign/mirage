@@ -102,6 +102,8 @@ public:
 #endif
 	void InitialiseCUDASettings();
 	void Initialise(int maxCPUThreads);
+	void InitialiseCPUDevice(size_t i, int maxCPUThreads);
+	void InitialiseGPUDevice(size_t i, vector<GPUDevice>& GPUDevicesDetected, int& cGPUDeviceID);
 	void DeviceIsStabilized(int hardwareID);
 
 	Hardware(Display *dspl, MultiThreading *m);
