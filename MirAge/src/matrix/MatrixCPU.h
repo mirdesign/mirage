@@ -7,9 +7,9 @@
 #include <string>
 #include <ctime>
 #include "MatrixResult.h"
-#include "MultiThreading.h"
+#include "../platform/MultiThreading.h"
 #include <atomic> // used for atomic
-#include "Display.h"
+#include "../output/Display.h"
 
 using namespace std;
 

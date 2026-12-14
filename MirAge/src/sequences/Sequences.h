@@ -1,7 +1,7 @@
 #pragma once
 #ifndef SEQUENCES_H
 #define SEQUENCES_H
-#include "publics.h"
+#include "../common/publics.h"
 
 
 
@@ -10,17 +10,17 @@
 #include <stdlib.h>
 
 
-#include "Enum.h"
-#include "Hashmap.h"
+#include "../common/Enum.h"
+#include "../hashmap/Hashmap.h"
 #include <stdio.h>
 #include <vector>
-#include "Configuration.h"
-#include "Files.h"
-#include "Display.h"
-#include "MultiThreading.h"
+#include "../common/Configuration.h"
+#include "../common/Files.h"
+#include "../output/Display.h"
+#include "../platform/MultiThreading.h"
 #include <mutex>
 #include <future>
-#include "MultiNodePlatform.h"
+#include "../platform/MultiNodePlatform.h"
 
 #include <cmath>
 #ifdef __linux__

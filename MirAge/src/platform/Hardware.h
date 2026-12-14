@@ -5,9 +5,9 @@
 
 #include <string>
 #include <vector>
-#include "MatrixGPU.h"
+#include "../matrix/MatrixGPU.h"
 #include "MultiThreading.h"
-#include "Display.h"
+#include "../output/Display.h"
 #include <chrono>
 
 using namespace std;
@@ -65,7 +65,7 @@ public:
 
 
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__MINGW32__)
 	vector< chrono::system_clock::time_point> Device_begin_time;
 #else
 	vector<std::chrono::time_point<std::chrono::steady_clock>> Device_begin_time;

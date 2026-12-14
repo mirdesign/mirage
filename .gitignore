@@ -369,3 +369,4 @@ FodyWeavers.xsd
 
 # MirAge build output
 mirage.out
+mirage.exe

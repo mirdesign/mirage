@@ -6,8 +6,8 @@ HARDWARE_CONTROL="$HARDWARE_CONTROL_ASKUSER"
 
 COMPILE_SETTING_PERFORMANCE="-O3"
 
-FILES_OPENCL="Analyser.cpp Screen.cpp Enum.cpp SignalHandler.cpp Hardware.cpp MultiThreading.cpp Sequences.cpp Hashmap.cpp LogToScreen.cpp Files.cpp Display.cpp MatrixCPU.cpp LogManager.cpp Configuration.cpp MatrixGPU.cpp MatrixResult.cpp  GPUDevice.cpp MultiNodePlatform.cpp MirAge.cpp"
-FILES_CUDA="$FILES_OPENCL MatrixGPUCU.cu"
+FILES_OPENCL="src/analyser/Analyser.cpp src/analyser/AnalyserHighestScore.cpp src/analyser/AnalyserPrepareGPU.cpp src/output/Screen.cpp src/common/Enum.cpp src/platform/SignalHandler.cpp src/platform/Hardware.cpp src/platform/MultiThreading.cpp src/sequences/Sequences.cpp src/hashmap/Hashmap.cpp src/hashmap/HashmapLoad.cpp src/hashmap/HashmapSave.cpp src/output/LogToScreen.cpp src/common/Files.cpp src/output/Display.cpp src/matrix/MatrixCPU.cpp src/output/LogManager.cpp src/common/Configuration.cpp src/matrix/MatrixGPU.cpp src/matrix/MatrixResult.cpp  src/matrix/GPUDevice.cpp src/platform/MultiNodePlatform.cpp src/MirAge.cpp"
+FILES_CUDA="$FILES_OPENCL src/matrix/MatrixGPUCU.cu"
 
 
 # Ask user what compilation method we need to use

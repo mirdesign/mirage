@@ -1,5 +1,8 @@
 # Shell scripts must keep LF line endings, also on a Windows checkout
 *.sh text eol=lf
 
+# Windows batch files need CRLF line endings
+*.bat text eol=crlf
+
 # Reference output of the regression test is compared byte-for-byte: no line ending conversion
 MirAge/test/expected/** -text

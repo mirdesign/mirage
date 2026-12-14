@@ -6,7 +6,7 @@
 using namespace std;
 
 #include "MatrixResult.h"
-#include "MultiThreading.h"
+#include "../platform/MultiThreading.h"
 #include <string>
 #include <ctime>
 #include <future>
@@ -24,7 +24,7 @@ using namespace std;
 #include <cuda_runtime.h>
 #include <device_launch_parameters.h>
 #include <functional> // using GREATER for matrixResults
-#include "Display.h"
+#include "../output/Display.h"
 
 
 #define show_debug

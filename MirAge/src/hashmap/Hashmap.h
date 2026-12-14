@@ -2,20 +2,20 @@
 #ifndef HASHMAP_H
 #define HASHMAP_H
 
-#include "publics.h"
+#include "../common/publics.h"
 #include <string>
 #include <vector>
-#include "Enum.h"
-#include "asynchronise.h"
-#include "Display.h"
-#include "Files.h"
-#include "Configuration.h"
+#include "../common/Enum.h"
+#include "../platform/asynchronise.h"
+#include "../output/Display.h"
+#include "../common/Files.h"
+#include "../common/Configuration.h"
 #include <mutex>
 #include <ctime>
 #include <fstream> // ifstream
-#include "Sequences.h"
-#include "MultiNodePlatform.h"
-#include "MultiThreading.h"
+#include "../sequences/Sequences.h"
+#include "../platform/MultiNodePlatform.h"
+#include "../platform/MultiThreading.h"
 #include <unordered_set>
 #include <iterator>     // std::ostream_iterator
 #include <unordered_map>

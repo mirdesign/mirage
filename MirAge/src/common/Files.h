@@ -2,7 +2,7 @@
 #ifndef FILES_H
 #define FILES_H
 #include "Enum.h"
-#include "Display.h"
+#include "../output/Display.h"
 #include <stdio.h>
 #include <cstring>
 #include <fstream>

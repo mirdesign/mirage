@@ -3,7 +3,7 @@
 #define Screen_H
 
 #include "LogToScreen.h"
-#include "Analyser.h"
+#include "../analyser/Analyser.h"
 using namespace std;
 
 class Screen

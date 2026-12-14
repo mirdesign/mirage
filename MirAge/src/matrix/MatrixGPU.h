@@ -3,10 +3,10 @@
 #define MATRIXGPU_H
 
 #include <vector>
-#include "MultiThreading.h"
+#include "../platform/MultiThreading.h"
 #include "MatrixResult.h"
 #include "GPUDevice.h"
-#include "Display.h"
+#include "../output/Display.h"
 #include <algorithm>
 
 #if defined(__OPENCL__)

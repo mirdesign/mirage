@@ -22,19 +22,19 @@ using namespace std;
 /**
 * MirAge Classes
 **/
-#include "Sequences.h" // Sequences management
-#include "LogToScreen.h" // Show messages to screen
-#include "Display.h" // Messages administration
-#include "LogManager.h" // Log messages to files
-#include "Configuration.h" // Consume configuration file
-#include "MultiNodePlatform.h" // Support for super computer clusters
-#include "Files.h" // File management
-#include "Hardware.h" // Hardware management (OpenCL/CUDA)
-#include "MultiThreading.h" // Multithreading management
-#include "Hashmap.h" // Hashmap for speed optimisation (pre-analysis)
-#include "SignalHandler.h" // Handles signals from user and system
-#include "Screen.h" // Used to configure screensettings
-#include "Analyser.h" // Contains all analysis logics
+#include "sequences/Sequences.h" // Sequences management
+#include "output/LogToScreen.h" // Show messages to screen
+#include "output/Display.h" // Messages administration
+#include "output/LogManager.h" // Log messages to files
+#include "common/Configuration.h" // Consume configuration file
+#include "platform/MultiNodePlatform.h" // Support for super computer clusters
+#include "common/Files.h" // File management
+#include "platform/Hardware.h" // Hardware management (OpenCL/CUDA)
+#include "platform/MultiThreading.h" // Multithreading management
+#include "hashmap/Hashmap.h" // Hashmap for speed optimisation (pre-analysis)
+#include "platform/SignalHandler.h" // Handles signals from user and system
+#include "output/Screen.h" // Used to configure screensettings
+#include "analyser/Analyser.h" // Contains all analysis logics
 
 
 /**

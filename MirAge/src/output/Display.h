@@ -1,17 +1,17 @@
 #pragma once
 #ifndef DISPLAY_H
 #define DISPLAY_H
-#include "Enum.h"
+#include "../common/Enum.h"
 #include <string>
 #include <vector>
 #include "LogToScreen.h"
 #include "LogManager.h"
-#include "Files.h"
-#include "MultiNodePlatform.h"
-#include "Sequences.h"
-#include "Hashmap.h"
-#include "Analyser.h"
-#include "Configuration.h"
+#include "../common/Files.h"
+#include "../platform/MultiNodePlatform.h"
+#include "../sequences/Sequences.h"
+#include "../hashmap/Hashmap.h"
+#include "../analyser/Analyser.h"
+#include "../common/Configuration.h"
 
 
 class MultiNodePlatform;

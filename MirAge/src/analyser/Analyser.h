@@ -3,26 +3,26 @@
 #define ANALYSER_H
 #define _ITERATOR_DEBUG_LEVEL 0
 
-#include "publics.h"
+#include "../common/publics.h"
 
 
 
-#include "asynchronise.h"
+#include "../platform/asynchronise.h"
 
-#include "Configuration.h"
+#include "../common/Configuration.h"
 
-#include "MatrixGPU.h"
-#include "MatrixCPU.h"
-#include "LogManager.h"
-#include "Display.h"
-#include "Enum.h"
-#include "Hashmap.h"
-#include "Hardware.h"
-#include "SignalHandler.h"
-#include "MultiThreading.h"
-#include "LogToScreen.h"
-#include "Sequences.h"
-#include "Configuration.h"
+#include "../matrix/MatrixGPU.h"
+#include "../matrix/MatrixCPU.h"
+#include "../output/LogManager.h"
+#include "../output/Display.h"
+#include "../common/Enum.h"
+#include "../hashmap/Hashmap.h"
+#include "../platform/Hardware.h"
+#include "../platform/SignalHandler.h"
+#include "../platform/MultiThreading.h"
+#include "../output/LogToScreen.h"
+#include "../sequences/Sequences.h"
+#include "../common/Configuration.h"
 #include <set>
 #include <chrono>
 #include <memory>

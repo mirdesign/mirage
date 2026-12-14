@@ -316,7 +316,7 @@ void Sequences::ReadFastaSequencesFromMem(string FileDescription, char* FileLoca
 
 	// Guard for enough buffer memory space
 	unsigned long maxMachineMemoryUsedGB = (size_t)((Analyser::GetMemMachineFreeB() / 1024 / 1024 / 1024) * (Sequences::Reference_Read_Buffer_Size_MB_MaxAllowed_Percentage / 100.0));
-	Sequences::Reference_Read_Buffer_Size_GB = max(Sequences::Reference_Read_Buffer_Size_GB, maxMachineMemoryUsedGB);
+	Sequences::Reference_Read_Buffer_Size_GB = max<size_t>(Sequences::Reference_Read_Buffer_Size_GB, maxMachineMemoryUsedGB);
 	size_t maxByteCache = Sequences::Reference_Read_Buffer_Size_GB * 1024 * 1024 * 1024;
 	size_t HeaderPositionsPerCache = newHeaderPositions.size();
 	if (BuildHashmapDuringRead != nullptr)
@@ -729,7 +729,7 @@ void Sequences::ReadFastaSequencesFromFile(string FileDescription, char* FileLoc
 		char* pFileMap = (char *)MapViewOfFile(hMapHnd, FILE_MAP_READ, 0, 0, 0); // Last value is max buffer
 
 		if (pFileMap == NULL)
-			throw exception("File could not be opened.");
+			throw runtime_error("File could not be opened.");
 
 		imemstream mmapMemStream(pFileMap, lenFile);
 #endif

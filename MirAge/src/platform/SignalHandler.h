@@ -4,7 +4,7 @@
 using namespace std;
 #include <stdlib.h> // Exit
 #include <signal.h>
-#include "Display.h"
+#include "../output/Display.h"
 #include "MultiThreading.h"
 
 class SignalHandler

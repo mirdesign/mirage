@@ -3,7 +3,7 @@
 #define LOGMANAGER_H
 #include <iostream>
 #include <fstream>
-#include "Files.h"
+#include "../common/Files.h"
 
 #if defined(_WIN32)
 #include <direct.h> // for _mkdir

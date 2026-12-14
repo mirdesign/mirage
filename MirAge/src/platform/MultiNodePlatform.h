@@ -7,9 +7,9 @@
 #include "fstream"
 #include <iostream>
 #include <thread>
-#include "Files.h"
-#include "Display.h"
-#include "LogManager.h"
+#include "../common/Files.h"
+#include "../output/Display.h"
+#include "../output/LogManager.h"
 
 
 #ifdef __linux__
