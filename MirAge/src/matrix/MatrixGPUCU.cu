@@ -25,6 +25,7 @@ using namespace std;
 #include <device_launch_parameters.h>
 #include <functional> // using GREATER for matrixResults
 #include "../output/Display.h"
+#include "../analyser/Analyser.h"
 
 
 #define show_debug
@@ -991,16 +992,50 @@ vector<MatrixResult> CUDAGetHighestScore(vector<vector<char>*> seqQuery, Sequenc
 						*(referenceHashQueryPositionsPerQuery_LastPositionInRange + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRQRCRP_LPIR)[j])[k].Query;
 
 
-						// Save the reference chars for head
+						// Save the reference chars for head and tail. Get them from the same buffers as the CPU does.
 						// todo: add boundary gate below (or not? since we gate this during cuda kernel run as well)
 						size_t refID = (*ptrRQRCRID)[j];
+						size_t referenceID = sortedUsedOriginalReferenceIDs[refID];
+						size_t HashmapID = Hashmap::GetHashmapID(referenceID);
+						Enum::Position* combiStartPosition = &(*(*ptrRQRCRP)[j])[k];
+						Enum::Position* combiStartPosition_LastPositionInRange = &(*(*ptrRQRCRP_LPIR)[j])[k];
 
-						*(referenceCharsPerHash_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].SequenceLength;
-						*(referenceCharsPerHash_Head_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Head_Size;
-						*(referenceCharsPerHash_Tail_Size + referenceHashPositionsPerPerQueryCnt) = (*(*ptrRHTS)[j])[k].Tail_Size;
+						size_t refSize = 0;
+						size_t headSize = 0;
+						size_t tailSize = 0;
+						char* head = NULL;
+						char* tail = NULL;
 
-						memcpy(referenceCharsPerHash_Head + referenceCharsPositionCnt, (*(*ptrRHTS)[j])[k].Head, (*(*ptrRHTS)[j])[k].Head_Size); // todo: compress and only store correct size
-						memcpy(referenceCharsPerHash_Tail + referenceCharsPositionCnt, (*(*ptrRHTS)[j])[k].Tail, (*(*ptrRHTS)[j])[k].Tail_Size); // todo: compress and only store correct size
+						if (Analyser::SpeedMode != Enum::Analysis_Modes::UltraFast)
+						{
+							// Get info from huge or small buffer
+							if (Hashmap::Hashmap_Load_Reference_Memory_UsageMode != Enum::Hashmap_MemoryUsageMode::Low)
+							{
+								SEQ_POS_t refSeqBuffer_StartPos = sequences->referenceHashStreamPos[referenceID] - Hashmap::referenceSequences_First_HashStreamPos[HashmapID];
+								refSize = sequences->referenceSequencesSizes[referenceID];
+								tailSize = min((size_t)ConsiderThreshold, refSize - (size_t)combiStartPosition_LastPositionInRange->Reference);
+								tail = &sequences->referenceSequences_Buffer[HashmapID][refSeqBuffer_StartPos + combiStartPosition_LastPositionInRange->Reference];
+								headSize = min((size_t)ConsiderThreshold, (size_t)combiStartPosition->Reference);
+								head = &sequences->referenceSequences_Buffer[HashmapID][refSeqBuffer_StartPos + combiStartPosition->Reference - headSize];
+							}
+							else
+							{
+								refSize = (*(*ptrRHTS)[j])[k].SequenceLength;
+								tailSize = (*(*ptrRHTS)[j])[k].Tail_Size;
+								tail = (*(*ptrRHTS)[j])[k].Tail;
+								headSize = (*(*ptrRHTS)[j])[k].Head_Size;
+								head = (*(*ptrRHTS)[j])[k].Head;
+							}
+						}
+
+						*(referenceCharsPerHash_Size + referenceHashPositionsPerPerQueryCnt) = refSize;
+						*(referenceCharsPerHash_Head_Size + referenceHashPositionsPerPerQueryCnt) = headSize;
+						*(referenceCharsPerHash_Tail_Size + referenceHashPositionsPerPerQueryCnt) = tailSize;
+
+						if (headSize > 0)
+							memcpy(referenceCharsPerHash_Head + referenceCharsPositionCnt, head, headSize); // todo: compress and only store correct size
+						if (tailSize > 0)
+							memcpy(referenceCharsPerHash_Tail + referenceCharsPositionCnt, tail, tailSize); // todo: compress and only store correct size
 
 						referenceHashPositionsPerPerQueryCnt++;
 						referenceCharsPositionCnt += ConsiderThreshold;

@@ -1,144 +1,192 @@
-__kernel void  GetHighestMatrixScore(global const unsigned char*  seqQuerys, global const unsigned char*  seqAgainst,
-	global const unsigned int*  seqLengthQuery, global const unsigned int*  seqLengthsAgainst,
-	global const unsigned int*  seqStartingPointsAgainst, global const unsigned int*  seqStartingPointsQuerys,
-	global const unsigned int*  numAgainst, global float* Scores, global float* PercentageMatches, global const unsigned int*  ConsiderThreshold,
-	global const unsigned int*  seqNumAgainstPerQuery, global const unsigned int*  seqPosAgainstPerQuery,
-	global const unsigned int*  referenceIDsPerQuery, global const unsigned int*  referenceHashPositionListsPerQuery, global const unsigned int*  referenceHashPositionListsSizesPerQuery,
-	global const unsigned int*  referenceHashRefPositionsPerQuery, global const unsigned int*  referenceHashQueryPositionsPerQuery,
-	global const unsigned int*  lenQueries)
+#pragma OPENCL EXTENSION cl_khr_fp64 : enable
+
+#define LOCAL_DATA_rowhit_SIZE 6000 // Same as the maximum query length used by the host for OpenCL
+
+__kernel void  GetHighestMatrixScore(__global const char* seqQuerys,
+	__global const unsigned int* seqLengthQuery,
+	__global const unsigned int* seqStartingPointsQuerys,
+	__global float* Scores,
+	__global const unsigned int* ConsiderThreshold,
+	__global const unsigned int* seqNumAgainstPerQuery, __global const unsigned int* seqPosAgainstPerQuery,
+	__global const unsigned int* referenceHashPositionListsPerQuery, __global const unsigned int* referenceHashPositionListsSizesPerQuery,
+	__global const unsigned int* referenceHashRefPositionsPerQuery,
+	__global const unsigned int* referenceHashRefPositionsPerQuery_LastPositionInRange,
+	__global const unsigned int* referenceHashQueryPositionsPerQuery,
+	__global const unsigned int* referenceHashQueryPositionsPerQuery_LastPositionInRange,
+
+	__global const unsigned int* referenceCharsPerHash_Size,
+	__global const char* referenceCharsPerHash_Head,
+	__global const char* referenceCharsPerHash_Tail,
+	__global const unsigned int* referenceCharsPerHash_Head_Size,
+	__global const unsigned int* referenceCharsPerHash_Tail_Size)
 {
 
-	if (get_global_id(1) >= seqNumAgainstPerQuery[get_global_id(0)])
+	const ulong CONSTANT_THRESHOLD = (*ConsiderThreshold);
+
+	const ulong queryID = get_global_id(0);
+	const ulong threadID = get_global_id(1);
+	const ulong scoreID = (queryID * get_global_size(1)) + threadID;
+
+
+	//// Thread gate, because we run 1 thread per 'against' sequence and the longest list of 'against' sequences sets the number of threads for each query
+	if (threadID >= seqNumAgainstPerQuery[queryID])
 		return;
 
-	const unsigned int CONSTANT_THRESHOLD = (*ConsiderThreshold);
+
+
+	ulong hashmapPositionsList = *(referenceHashPositionListsPerQuery + seqPosAgainstPerQuery[queryID] + threadID);
+	ulong hashmapPositionsListSize = *(referenceHashPositionListsSizesPerQuery + seqPosAgainstPerQuery[queryID] + threadID);
 
 
 
+	const ulong querySize = seqLengthQuery[queryID];
 
-
-	unsigned int hashmapPositionsList = *(referenceHashPositionListsPerQuery + seqPosAgainstPerQuery[get_global_id(0)] + get_global_id(1));
-	unsigned int hashmapPositionsListSize = *(referenceHashPositionListsSizesPerQuery + seqPosAgainstPerQuery[get_global_id(0)] + get_global_id(1));
-	unsigned int iAgainst = *(referenceIDsPerQuery + seqPosAgainstPerQuery[get_global_id(0)] + get_global_id(1));
-
-
-
-	const unsigned int _seqLengthQuery = seqLengthQuery[get_global_id(0)];
-
-
-
-	if (_seqLengthQuery < CONSTANT_THRESHOLD)
+	if (querySize < CONSTANT_THRESHOLD)
 		return;
-	const unsigned int _seqLengthAgainst = seqLengthsAgainst[iAgainst];  //place it a bit above, so the GPU has some time to calculate this value before it is used
-
-
-																		 // To remember which nucleotide hit against a reference nucleotide
-																		 // todo-later: make 6000 not hardcoded?
-	bool rowHitCurrent[6000] = { false }; // using local mem saves 1000 mb with 2000 sequences of global memory. This way we can upscale the number of sequences drasticly
-
-	__global const unsigned char* dataQuery = seqQuerys + seqStartingPointsQuerys[get_global_id(0)];
-	__global const unsigned char* dataAgainst = seqAgainst + seqStartingPointsAgainst[iAgainst];
 
 
 
+	// To remember which nucleotide hit against a reference nucleotide
+	bool rowHitCurrent[LOCAL_DATA_rowhit_SIZE]; // using local mem saves 1000 mb with 2000 sequences of global memory. This way we can upscale the number of sequences drasticly
+	for (ulong i = 0; i < querySize; i++)
+		rowHitCurrent[i] = false;
 
-	unsigned int diagonalRepeatedTotalScore = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[2]
-	unsigned int diagonalTotalConcidered = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[4]
 
-	unsigned int seqLengthQueryMinusThreshold = _seqLengthQuery - (CONSTANT_THRESHOLD + 1);
 
-	__global const unsigned char* ptDataAgainstEnd = dataAgainst + _seqLengthAgainst;
+	__global const char* dataQuery = seqQuerys + seqStartingPointsQuerys[queryID];
 
-	for (unsigned int cHashmapPositionsList = 0; cHashmapPositionsList < hashmapPositionsListSize; cHashmapPositionsList++)
+	ulong diagonalRepeatedTotalScore = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[2]
+	ulong diagonalTotalConcidered = 0; // diagnonalScoreHighest_RepeatedTotalScore_RC[4]
+
+
+
+	for (ulong cHashmapPositionsList = 0; cHashmapPositionsList < hashmapPositionsListSize; cHashmapPositionsList++)
 	{
 
-		unsigned int dataAgainstStart = *(referenceHashRefPositionsPerQuery + hashmapPositionsList + cHashmapPositionsList);
+		ulong rowStart = *(referenceHashQueryPositionsPerQuery + hashmapPositionsList + cHashmapPositionsList);
+		ulong rowEnd = *(referenceHashQueryPositionsPerQuery_LastPositionInRange + hashmapPositionsList + cHashmapPositionsList);
+		ulong row = rowEnd;
+		ulong cntReferencePos = *(referenceHashRefPositionsPerQuery_LastPositionInRange + hashmapPositionsList + cHashmapPositionsList);
 
-		for (unsigned int rowStart = 0; rowStart <= seqLengthQueryMinusThreshold; rowStart++) // To start from each position of the query 
+
+		// prevent miscalculations
+		if (rowStart > rowEnd)
+			continue;
+
+
+
+		// The middle part
+		ulong numHashMatch = rowEnd - rowStart; // This range has been found as 1 succesive region of hashes in the hashmap
+
+
+
+		// The right part
+		__global const unsigned int* refSize = (referenceCharsPerHash_Size + hashmapPositionsList + cHashmapPositionsList);
+		__global const unsigned int* tailSize = (referenceCharsPerHash_Tail_Size + hashmapPositionsList + cHashmapPositionsList);
+		ulong index = 0;
+
+		__global const char* rightPartReferenceStart = (referenceCharsPerHash_Tail + (hashmapPositionsList * CONSTANT_THRESHOLD) + (cHashmapPositionsList * CONSTANT_THRESHOLD));
+		__global const char* leftPartReferenceStart = (referenceCharsPerHash_Head + (hashmapPositionsList * CONSTANT_THRESHOLD) + (cHashmapPositionsList * CONSTANT_THRESHOLD));
+
+
+
+		while (true)
 		{
-			__global const unsigned char* ptDataQueryRow = dataQuery + rowStart;
-			__global const unsigned char* ptDataAgainst = dataAgainst + dataAgainstStart;
+			if (row >= querySize || cntReferencePos >= *refSize || index >= *tailSize)
+				break;
 
-
-			unsigned int row = rowStart;
-
-			while ((*(ptDataQueryRow) == *(ptDataAgainst)) &&
-				(row < _seqLengthQuery) &&
-				(ptDataAgainst != ptDataAgainstEnd))
+			if (*(dataQuery + row) != *(rightPartReferenceStart + index))
 			{
-				row++;
-				ptDataAgainst++;
-				ptDataQueryRow++;
+				break;
 			}
 
-			int numMatched = row - rowStart;
-			if (numMatched > CONSTANT_THRESHOLD)
+			index++;
+			row++;
+			cntReferencePos++;
+		}
+
+
+		ulong numMatched = index;
+
+
+		// The left part
+
+		ulong numMatchedReverse = 0;
+
+		if (rowStart > 0)
+		{
+			row = rowStart - 1;
+
+			cntReferencePos = *(referenceHashRefPositionsPerQuery + hashmapPositionsList + cHashmapPositionsList);
+
+			ulong rowReverse = 1;
+
+			__global const unsigned int* headSize = (referenceCharsPerHash_Head_Size + hashmapPositionsList + cHashmapPositionsList);
+
+
+
+			if (*headSize > 0)
 			{
+				index = (*headSize) - 1;
 
 
-				// from rowStart till end
-				for (bool* filler = rowHitCurrent + rowStart; filler < rowHitCurrent + rowStart + numMatched;filler++)
-					*filler = true;
-
-
-				diagonalRepeatedTotalScore += (numMatched * (numMatched + 1)) / 2;
-				diagonalTotalConcidered += numMatched;
-
-				unsigned int diagonalRepeatedScore = row - 1; // From before rowStart till start of sequence
-
-
-															  // Since it is possible to end up in the middle of a matching region (we skip with the half of the threshold during hashmap mapping with the query sequence)
-
-				for (unsigned int rowReverse = numMatched + 1; rowReverse <= row - 1 && rowReverse <= ptDataAgainst - (dataAgainst + dataAgainstStart); rowReverse++)
+				while (true)
 				{
 
-					if (*(ptDataQueryRow - rowReverse) == *(ptDataAgainst - rowReverse))
+					if (*(dataQuery + row) != *(leftPartReferenceStart + index))
 					{
-						diagonalRepeatedScore++;
-						diagonalRepeatedTotalScore += diagonalRepeatedScore;
-						diagonalTotalConcidered++;
-						rowHitCurrent[row - rowReverse] = true;
-					}
-					else
-					{
+						numMatchedReverse += rowReverse - 1;
 						break;
 					}
+
+					if (row == 0 || cntReferencePos == 0 || index == 0)
+					{
+						numMatchedReverse += rowReverse;
+						break;
+					}
+
+					cntReferencePos--;
+					row--;
+					index--;
+
+					rowReverse++;
 				}
-				break; // we found the part which lead to the hashmap discovery
 			}
 		}
+
+
+		// Sum up
+		ulong totalMatched = numMatched + numMatchedReverse + numHashMatch;
+		if (totalMatched >= CONSTANT_THRESHOLD)
+		{
+			// from rowStart till end
+			diagonalTotalConcidered += totalMatched;
+			for (ulong i = rowStart - numMatchedReverse; i < rowStart - numMatchedReverse + totalMatched; i++)
+				rowHitCurrent[i] = true;
+			diagonalRepeatedTotalScore += (totalMatched * (totalMatched + 1)) / 2;
+		}
+
 	}
 
 
-	/*
-	gridDim: This variable contains the dimensions of the grid.
-	blockIdx : This variable contains the block index within the grid.
-	blockDim : This variable and contains the dimensions of the block.
-	threadIdx : This variable contains the thread index within the block.*/
-	const unsigned int scoreID = (get_global_id(0)*get_global_size(1)) + get_global_id(1); //  __mul24(blockDim.x, blockIdx.y) + threadIdx.x = ThreadID
 
-
+	// Save score
 	if (diagonalTotalConcidered > 0)
 	{
-		unsigned int rowHitsFlat = 0;
-		for (unsigned int i = 0; i < _seqLengthQuery; i++)
+
+		ulong rowHitsFlat = 0;
+		for (ulong i = 0; i < querySize; i++)
 			if (rowHitCurrent[i])
 				rowHitsFlat++;
 
-		float percentageMatch = ((float)100 / (float)_seqLengthQuery) * (float)rowHitsFlat;
-
-		//removed this, since rowHitsFlat can never be > _seqLengthQuery since it is contructed inside a loop of length _seqLengthQuery
+		float percentageMatch = (100.0 / (float)querySize) * (float)rowHitsFlat;
 
 		float score = (float)diagonalRepeatedTotalScore / (float)diagonalTotalConcidered;
-		PercentageMatches[scoreID] = percentageMatch;
-		Scores[scoreID] = ((score / (float)100) * percentageMatch);
+		Scores[scoreID] = ((score / 100.0) * percentageMatch); // The relative score is calculated by the host, same as for the CPU
 	}
 	else
 	{
 		Scores[scoreID] = -2;
 	}
-
-
-
 
 }

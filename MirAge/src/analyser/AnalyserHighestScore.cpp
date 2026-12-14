@@ -477,6 +477,12 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 
 	Analysis_Arguments* a = (Analysis_Arguments*)args;
 
+	while (a->runningThreadsGPUPreAnalysis > 0)
+	{
+		// Just give the CPU some rest..
+		a->multiThreading->SleepGPU();
+	}
+
 	a->multiThreading->mutexCUDARunning[a->hardware->DeviceID[a->DeviceID]].lock();
 
 
@@ -509,6 +515,19 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	float mDebugTime;
 	auto begin_time_total = high_resolution_clock::now();
 
+	// Load the heads and tails of the references, same as the CPU analysis does (only used for memory usage mode low)
+	char* ReferenceSequences_Buffer = nullptr;
+	if (Analyser::SpeedMode != Enum::Analysis_Modes::UltraFast)
+		PreloadReferences_InQueryList(
+			a->sequences,
+			&a->matchedReferencesPerQuery,
+			&a->matchedReferencesPerQuery_CombiPositions,
+			&a->matchedReferencesPerQuery_CombiPositions_LastPositionInRange,
+			&a->matchedReferencesPerQuery_HeadTailSequences,
+			&a->sequences->referenceHashStreamPos,
+			a->ConsiderThreshold,
+			&ReferenceSequences_Buffer);
+
 	if (ddebug)
 		cout << "start while" << endl;
 
@@ -540,7 +559,7 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 #if defined(__CUDA__)
 				matrixCurrentResults = CUDAGetHighestScore(a->querySequences, a->sequences, true, a->hardware->DeviceID[DeviceID], a->ConsiderThreshold, queryReferenceCombinations, queryReferenceCombinationsRefPositions, queryReferenceCombinationsQueryPositions, queryReferenceCombinationsCombiPositions, queryReferenceCombinationsCombiPositions_LastPositionInRange, threadSize, a->display, a->multiThreading, referencesToAnalyse_Offset, referencesToAnalyse_SizePerAnalysis, queriesToAnalyse_Offset, queriesToAnalyse_SizePerAnalysis, matchedReferencesPerQuery_HeadTailSequences);
 #elif defined(__OPENCL__)
-				matrixCurrentResults = GPUEngine->OpenCLGetHighestScore(a->querySequences, a->sequences, true, a->hardware->DeviceID[DeviceID], a->ConsiderThreshold, queryReferenceCombinations, queryReferenceCombinationsRefPositions, queryReferenceCombinationsQueryPositions, threadSize, a->display, a->multiThreading, referencesToAnalyse_Offset, referencesToAnalyse_SizePerAnalysis, queriesToAnalyse_Offset, queriesToAnalyse_SizePerAnalysis);
+				matrixCurrentResults = GPUEngine->OpenCLGetHighestScore(a->querySequences, a->sequences, true, a->hardware->DeviceID[DeviceID], a->ConsiderThreshold, queryReferenceCombinations, queryReferenceCombinationsRefPositions, queryReferenceCombinationsQueryPositions, queryReferenceCombinationsCombiPositions, queryReferenceCombinationsCombiPositions_LastPositionInRange, threadSize, a->display, a->multiThreading, referencesToAnalyse_Offset, referencesToAnalyse_SizePerAnalysis, queriesToAnalyse_Offset, queriesToAnalyse_SizePerAnalysis, matchedReferencesPerQuery_HeadTailSequences);
 #else
 				a->display->logWarningMessage << "Executing matrix on GPU FAILED!" << endl;
 				a->display->logWarningMessage << "Unable to determine the hardware control type." << endl;
@@ -699,6 +718,8 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	if (matrixResults.size() > 0)
 		Analyser::LogMatrixResults(&matrixResults, -1, &a->queryIDs, a->multiThreading, a->sequences, a->Output_Mode, a->logResultsToScreen, a->logManagerHighSensitivity, a->logManagerHighPrecision, a->logManagerBalanced, a->logManagerRaw, a->Output_HighestScoredResultsOnly);
 
+	a->multiThreading->runningLogResults--;
+
 	vector<vector<SEQ_ID_t>>().swap(a->matchedReferencesPerQuery);
 	vector<vector<vector<Enum::Position>>>().swap(a->matchedReferencesPerQuery_CombiPositions_LastPositionInRange);
 	vector<vector<vector<Enum::Position>>>().swap(a->matchedReferencesPerQuery_CombiPositions);
@@ -720,13 +741,14 @@ void* Analyser::TGetHighestScoreUsingGPU(void* args)
 	a->multiThreading->mutexCUDARunning[a->hardware->DeviceID[DeviceID]].unlock();
 
 
-	delete a;
-
 	a->multiThreading->mutGPUResults.lock();
 	a->hardware->TryAutoIncreaseBlocksize(DeviceID, spentTime, a->PrepareSpentTime, a->queryIDs.size(), a->multiThreading->maxCPUThreads);
 	a->hardware->DeviceQueueSize[DeviceID]--;
 	(*a->TotalQuerySequencesAnalysed) += numOfQueriesBridged;
 	a->multiThreading->mutGPUResults.unlock();
+
+	delete[] ReferenceSequences_Buffer;
+	delete a;
 
 	return NULL;
 }

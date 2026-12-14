@@ -77,7 +77,7 @@ elif [ "$HARDWARE_CONTROL" = "$HARDWARE_CONTROL_OPENCL" ]
 then
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/hpc/sw/cuda/7.5.18/lib64
     module load cuda/7.5.18
-    g++ $COMPILE_SETTING_PERFORMANCE $FILES_OPENCL -D__OPENCL__ -std=c++11 -o mirage.out -I$CUDA_HOME/include -lOpenCL -lm -lpthread
+    g++ $COMPILE_SETTING_PERFORMANCE $FILES_OPENCL -D__OPENCL__ -std=c++14 -o mirage.out -I$CUDA_HOME/include -lOpenCL -lm -lpthread
 elif [ "$HARDWARE_CONTROL" = "$HARDWARE_CONTROL_NOGPU" ] 
 then
     g++ $COMPILE_SETTING_PERFORMANCE $FILES_OPENCL -D__linux__ -std=c++14 -o mirage.out -lm -lpthread -fpermissive
