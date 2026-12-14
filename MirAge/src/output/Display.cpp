@@ -86,7 +86,7 @@ void Display::DisplayAndEndProgram(string Message)
 ///
 void Display::DisplaySplashScreen_Start()
 {
-	DisplayHeader("MirAge v0.10 (c)", false);
+	DisplayHeader("MirAge v0.20 (c)", false);
 	DisplayTitleAndValue("Created by", "Maarten Pater (AMC, January 2015-2025)", true);
 	DisplayTitleAndValue("Contact", "mirage@mirdesign.nl | www.mirdesign.nl", true);
 	DisplayTitleAndValue("Manual", "www.mirdesign.nl/mirage", true);

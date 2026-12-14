@@ -17,6 +17,8 @@ Compile
 
     sh compile.sh
 
+>Windows: `compile.bat`.
+
 Test
 
     sh test/validate.sh
@@ -25,12 +27,16 @@ Test
 >Run this after every code change: the output must stay identical.
 
 About 
->Version: 0.10  
+>Version: 0.20  
 >Created by: Maarten Pater (January 2015-2025)  
 >Contact: mirage@mirdesign.nl | www.mirdesign.nl  
 >License: Licensed under Creative Commons Attribution–NonCommercial 4.0 International (CC BY-NC 4.0) — free to use, share, and adapt, but not for commercial use.  
 >Funded: European Commission, https://ror.org/00k4n6c32, 602525, 643476  
 
+Changes in 0.20
+- OpenCL synced with the CUDA code
+- Small improvements
+- Code reorganized in folders, unused code moved to `archive`.
 
 
 
@@ -45,7 +51,7 @@ Be aware:
 - Some code placements are intentional to guarantee optimal performance.
 - GPU and CPU code is mixed in the same files to guarantee optimal data transfer.
 - Some comments are kept, to show an alternative approach (mostly for performance reasons). This is not really documented well.
-- CPU and CUDA supported. OpenCL support is dropped for now, since CUDA had focus due to availability of hardware during research.
+- CPU, CUDA and OpenCL supported. OpenCL is synced with the CUDA code in version 0.20 and gives the same results as the CPU in all memory usage modes.
 
 
 Capabilities:
